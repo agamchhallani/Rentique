@@ -38,8 +38,7 @@ RENTFLOW_FOR_GITPUSH/
 │   └── server.js         # Central Express application entry point
 │
 ├── .gitignore            # Unified rules preventing secret, cache, and model leaks
-├── .env.example          # Single unified configuration template with placeholder keys
-└── HOW_TO_PUSH_LATER.md  # Terminal instructions whenever you decide to push to GitHub
+└── .env.example          # Single unified configuration template with placeholder keys
 ```
 
 ---
