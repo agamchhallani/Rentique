@@ -5,8 +5,7 @@ router.get('/health', (req, res) => {
   res.json({
     status: 'online',
     service: 'RentFlow Luxe REST Backend',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
+    timestamp: new Date().toISOString()
   });
 });
 

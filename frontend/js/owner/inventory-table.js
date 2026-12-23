@@ -151,5 +151,9 @@ function switchView(view) {
 }
 
 function exportLedgerCsv() {
-    window.location.href = '/api/admin/reports/export-csv';
+    if (window.RentiqueDownloadCsv) {
+        window.RentiqueDownloadCsv('/api/admin/reports/export-csv', 'rentique-inventory-ledger.csv');
+    } else {
+        alert('Please sign in with an Owner or Staff account to export reports.');
+    }
 }

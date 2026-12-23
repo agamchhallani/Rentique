@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/productController');
+const { auth } = require('../middleware/auth');
+const { requireStaffOrAdmin } = require('../middleware/rbac');
 
 router.get('/categories', productController.getCategories);
 router.get('/products', productController.getProducts);
@@ -14,6 +16,6 @@ router.post('/products/check-availability', (req, res, next) => {
   productController.checkProductAvailability(req, res, next);
 });
 router.get('/products/:id/calendar', productController.getProductCalendar);
-router.post('/admin/products', productController.createAdminProduct);
+router.post('/admin/products', auth, requireStaffOrAdmin, productController.createAdminProduct);
 
 module.exports = router;

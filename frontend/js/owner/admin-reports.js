@@ -90,7 +90,9 @@
             const url = `/api/admin/reports?${params.toString()}`;
 
             try {
-                const res = await fetch(url);
+                const res = await fetch(url, {
+                    headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+                });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {

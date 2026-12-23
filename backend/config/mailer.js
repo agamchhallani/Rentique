@@ -22,7 +22,7 @@ function createTransporter() {
           pass: smtpPass
         },
         tls: {
-          rejectUnauthorized: process.env.SMTP_ALLOW_SELF_SIGNED === 'true' ? false : true
+          rejectUnauthorized: (process.env.NODE_ENV !== 'production' && process.env.SMTP_ALLOW_SELF_SIGNED === 'true') ? false : true
         }
       };
 

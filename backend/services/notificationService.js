@@ -29,8 +29,8 @@ async function sendOrderConfirmation(order) {
 
         <div style="background: #f8fafc; padding: 15px; border-radius: 6px; margin: 20px 0;">
           <h4 style="margin: 0 0 10px 0; color: #0f172a;">Booking Details:</h4>
-          <p style="margin: 4px 0; font-size: 14px;">📅 <strong>Pickup Date:</strong> ${new Date(order.startDate).toLocaleString('en-IN')}</p>
-          <p style="margin: 4px 0; font-size: 14px;">📅 <strong>Return Deadline:</strong> ${new Date(order.endDate).toLocaleString('en-IN')}</p>
+          <p style="margin: 4px 0; font-size: 14px;">📅 <strong>Pickup Date:</strong> ${_escHtml(new Date(order.startDate).toLocaleString('en-IN'))}</p>
+          <p style="margin: 4px 0; font-size: 14px;">📅 <strong>Return Deadline:</strong> ${_escHtml(new Date(order.endDate).toLocaleString('en-IN'))}</p>
           <p style="margin: 4px 0; font-size: 14px;">💳 <strong>Total Paid:</strong> ₹${(order.pricing?.amountPaid || order.pricing?.totalAmount || 0).toLocaleString('en-IN')}</p>
           <p style="margin: 4px 0; font-size: 14px;">🛡️ <strong>Security Deposit Held:</strong> ₹${(order.pricing?.securityDeposit || 0).toLocaleString('en-IN')}</p>
         </div>
@@ -47,8 +47,8 @@ async function sendOrderConfirmation(order) {
 
   try {
     const result = await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: recipient,
+      from: `"${String(fromName || '').replace(/[\r\n"']/g, '').trim()}" <${String(fromEmail || '').replace(/[\r\n]/g, '').trim()}>`,
+      to: String(recipient || '').replace(/[\r\n]/g, '').trim(),
       subject,
       html
     });
@@ -103,8 +103,8 @@ async function sendPreReturnReminder(order, leadDays = 2) {
 
   try {
     await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: recipient,
+      from: `"${String(fromName || '').replace(/[\r\n"']/g, '').trim()}" <${String(fromEmail || '').replace(/[\r\n]/g, '').trim()}>`,
+      to: String(recipient || '').replace(/[\r\n]/g, '').trim(),
       subject,
       html
     });
@@ -153,8 +153,8 @@ async function sendOverdueAlert(order, lateFeeAccrued) {
 
   try {
     await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: recipient,
+      from: `"${String(fromName || '').replace(/[\r\n"']/g, '').trim()}" <${String(fromEmail || '').replace(/[\r\n]/g, '').trim()}>`,
+      to: String(recipient || '').replace(/[\r\n]/g, '').trim(),
       subject,
       html
     });

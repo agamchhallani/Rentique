@@ -29,15 +29,46 @@ function _localYmd(date = new Date()) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+const MAX_CONCURRENT_PYTHON = 4;
+let activePythonJobs = 0;
+
+function _isAllowedAiServiceUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const allowList = new Set(['127.0.0.1', 'localhost', '::1']);
+    (process.env.RENTIQUE_AI_ALLOWED_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean).forEach(h => allowList.add(h));
+    return allowList.has(parsed.hostname.toLowerCase());
+  } catch (_) {
+    return false;
+  }
+}
+
 function runPythonScript(scriptName, payload, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
-    const scriptPath = path.resolve(__dirname, '../python', scriptName);
+    if (activePythonJobs >= MAX_CONCURRENT_PYTHON) {
+      return reject(new Error('Python worker pool busy'));
+    }
+    const baseDir = path.resolve(__dirname, '../python');
+    const scriptPath = path.resolve(baseDir, path.basename(scriptName));
+    if (!scriptPath.startsWith(baseDir + path.sep)) {
+      return reject(new Error('Invalid script path'));
+    }
+    activePythonJobs += 1;
+    let released = false;
+    const release = () => {
+      if (!released) {
+        released = true;
+        activePythonJobs = Math.max(0, activePythonJobs - 1);
+      }
+    };
     const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
     const child = spawn(pyCmd, [scriptPath], { stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill();
+      release();
       reject(new Error(`Python script ${scriptName} timed out`));
     }, timeoutMs);
 
@@ -46,10 +77,12 @@ function runPythonScript(scriptName, payload, timeoutMs = 4000) {
     child.stdin.on('error', () => {  });
     child.on('error', (err) => {
       clearTimeout(timer);
+      release();
       reject(err);
     });
     child.on('close', (code) => {
       clearTimeout(timer);
+      release();
       if (code !== 0) {
         return reject(new Error(stderr || `Python exited with code ${code}`));
       }
@@ -302,13 +335,13 @@ async function suggestCategory(req, res, next) {
       });
     }
 
-    const cleanTitle = title.trim();
-    const cleanDesc = typeof description === 'string' ? description.trim() : '';
+    const cleanTitle = title.trim().slice(0, 300);
+    const cleanDesc = typeof description === 'string' ? description.trim().slice(0, 2000) : '';
 
     const pythonUrl = (process.env.RENTIQUE_AI_URL || 'http://127.0.0.1:8001').replace(/\/+$/, '');
     const apiKey = process.env.RENTIQUE_AI_API_KEY || '';
 
-    try {
+    if (_isAllowedAiServiceUrl(pythonUrl)) try {
       const pyRes = await fetch(`${pythonUrl}/v1/categorize/text`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },

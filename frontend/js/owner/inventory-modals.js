@@ -26,7 +26,7 @@ async function handleCreateProduct(e) {
     try {
         const res = await fetch('/api/admin/inventory/products', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         const result = await res.json().catch(() => ({}));
@@ -81,7 +81,7 @@ async function handleSaveEditProduct(e) {
     try {
         const res = await fetch(`/api/admin/inventory/products/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         const result = await res.json().catch(() => ({}));
@@ -107,7 +107,7 @@ async function quickEditBuffer(productId, currentHours) {
     try {
         const res = await fetch(`/api/admin/inventory/products/${productId}/buffer`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify({ maintenanceBufferHours: hours })
         });
         const result = await res.json();
@@ -132,7 +132,9 @@ async function openUnitsModal(productId) {
     openModal('modal-manage-units');
 
     try {
-        const res = await fetch(`/api/admin/inventory/units?productId=${productId}`);
+        const res = await fetch(`/api/admin/inventory/units?productId=${encodeURIComponent(productId)}`, {
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const data = await res.json();
         const units = data.units || [];
 
@@ -186,7 +188,7 @@ async function toggleUnitMaintenance(unitId, newStatus) {
     try {
         const res = await fetch(`/api/admin/inventory/units/${unitId}/status`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: newStatus, maintenanceStatus })
         });
         const result = await res.json();

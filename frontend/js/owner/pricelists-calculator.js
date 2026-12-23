@@ -24,7 +24,7 @@ async function runPricingPreview() {
     try {
         const res = await fetch('/api/admin/pricing/calculate-preview', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId, segment, durationDays, quantity })
         });
         const data = await res.json();

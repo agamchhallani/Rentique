@@ -172,10 +172,12 @@ async function processReturn(req, res, next) {
     const {
       condition = 'Pristine',
       notes = 'All items verified in good order.',
-      damageFee = 0,
+      damageFee,
+      damageDeduction,
       technicianName = 'Depot Tech'
-    } = req.body;
-    const parsedDamageFee = Number(damageFee);
+    } = req.body || {};
+    const effectiveDamageFee = damageFee !== undefined ? damageFee : (damageDeduction !== undefined ? damageDeduction : 0);
+    const parsedDamageFee = Number(effectiveDamageFee);
     if (!Number.isFinite(parsedDamageFee) || parsedDamageFee < 0 || parsedDamageFee > 1000000) {
       return res.status(400).json({ error: 'INVALID_DAMAGE_FEE', message: 'damageFee must be a finite non-negative number.' });
     }
@@ -183,7 +185,7 @@ async function processReturn(req, res, next) {
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder) {
       const origDep = memOrder.pricing?.securityDeposit || 0;
-      const refund = Math.max(0, origDep - Number(damageFee));
+      const refund = Math.max(0, origDep - parsedDamageFee);
       const updated = orderStore.updateOrderStage(id, {
         status: 'RETURNED',
         operationalStage: 'RETURNED',
@@ -194,7 +196,7 @@ async function processReturn(req, res, next) {
         success: true,
         message: 'Return processed successfully. Units entered maintenance turnaround buffer.',
         order: updated,
-        settlement: { originalDeposit: origDep, damageDeduction: Number(damageFee), lateFeeDeduction: 0, netRefund: refund }
+        settlement: { originalDeposit: origDep, damageDeduction: parsedDamageFee, lateFeeDeduction: 0, netRefund: refund }
       });
     }
 
@@ -214,13 +216,13 @@ async function processReturn(req, res, next) {
     const lateFee = calculateLateFee(order.endDate, actualReturnDate, dailyRate, 15);
 
     const originalDeposit = order.pricing.securityDeposit || 0;
-    const totalDeductions = Number(damageFee) + Number(lateFee);
+    const totalDeductions = parsedDamageFee + Number(lateFee);
     const depositRefunded = Math.max(0, originalDeposit - totalDeductions);
 
     order.status = 'RETURNED';
     order.actualReturnDate = actualReturnDate;
     order.pricing.lateFeeAccrued = lateFee;
-    order.pricing.damageDeduction = Number(damageFee);
+    order.pricing.damageDeduction = parsedDamageFee;
     order.pricing.depositRefunded = depositRefunded;
 
     order.returnInspection = {
@@ -252,7 +254,7 @@ async function processReturn(req, res, next) {
       order,
       settlement: {
         originalDeposit,
-        damageDeduction: Number(damageFee),
+        damageDeduction: parsedDamageFee,
         lateFeeDeduction: lateFee,
         netRefund: depositRefunded
       }

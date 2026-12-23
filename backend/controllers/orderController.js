@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const orderStore = require('../services/orderStore');
 const { checkAvailability } = require('../services/availabilityService');
 const { generateRentalContract, generateHandoverSlip } = require('../services/contractService');
+const { getYoupiSession, markYoupiCaptured } = require('../config/youpi');
 const { addDays, addHours } = require('../utils/dateUtils');
 const { isValidObjectId, isDbReady, safeFindById } = require('../middleware/mongoGuard');
 const logger = require('../utils/logger');
@@ -335,15 +336,52 @@ async function getOrderHandoverSlip(req, res, next) {
   }
 }
 
+function _verifySettlementSession(req, sessionId, requiredAmount) {
+  if (!requiredAmount || Number(requiredAmount) <= 0) return { ok: true, session: null };
+  if (!sessionId || typeof sessionId !== 'string') {
+    return { ok: false, status: 400, error: 'PAYMENT_VERIFICATION_REQUIRED', message: 'A verified YouPI payment sessionId is required before settling this balance.' };
+  }
+  const session = getYoupiSession(sessionId.trim());
+  if (!session) {
+    return { ok: false, status: 404, error: 'SESSION_NOT_FOUND', message: 'Payment session not found or expired.' };
+  }
+  const role = String(req.user?.role || '').toUpperCase();
+  const isPrivileged = role === 'ADMIN' || role === 'STAFF' || role === 'OWNER';
+  const reqId = String(req.user?.userId || req.user?._id || req.user?.id || '');
+  const reqEmail = String(req.user?.email || '').trim().toLowerCase();
+  const ownsSession = isPrivileged
+    || (reqId && session.userId && reqId === String(session.userId))
+    || (reqEmail && session.customerEmail && reqEmail === String(session.customerEmail).toLowerCase());
+  if (!ownsSession) {
+    return { ok: false, status: 403, error: 'FORBIDDEN', message: 'Payment session belongs to another account.' };
+  }
+  if (session.status === 'CAPTURED') {
+    return { ok: false, status: 409, error: 'SESSION_ALREADY_USED', message: 'This payment session has already been consumed.' };
+  }
+  if (session.status !== 'OBSERVED_SUCCESS') {
+    return { ok: false, status: 400, error: 'PAYMENT_NOT_CONFIRMED', message: 'Payment has not been confirmed by gateway webhook yet.' };
+  }
+  if (Number(session.amount) + 0.01 < Number(requiredAmount)) {
+    return { ok: false, status: 400, error: 'INSUFFICIENT_PAYMENT', message: 'Payment amount does not cover the outstanding amount due.' };
+  }
+  return { ok: true, session };
+}
+
 async function payCustomerBalance(req, res, next) {
   try {
     const { id } = req.params;
+    const { sessionId } = req.body || {};
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder) {
       if (!_isOrderOwner(req, memOrder)) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
       }
       const paidNow = Number(memOrder.balancePending || memOrder.pricing?.balanceDue || 0);
+      const check = _verifySettlementSession(req, sessionId, paidNow);
+      if (!check.ok) {
+        return res.status(check.status).json({ success: false, error: check.error, message: check.message });
+      }
+      if (check.session) markYoupiCaptured(check.session.sessionId, { utr: check.session.utr || check.session.transactionRef });
       memOrder.amountPaid = Number(memOrder.amountPaid || 0) + paidNow;
       memOrder.balancePending = 0;
       if (memOrder.pricing) {
@@ -361,13 +399,18 @@ async function payCustomerBalance(req, res, next) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
       }
       const paidNow = Number(order.pricing?.balanceDue || 0);
+      const check = _verifySettlementSession(req, sessionId, paidNow);
+      if (!check.ok) {
+        return res.status(check.status).json({ success: false, error: check.error, message: check.message });
+      }
+      if (check.session) markYoupiCaptured(check.session.sessionId, { utr: check.session.utr || check.session.transactionRef });
       order.pricing.amountPaid = Number(order.pricing.amountPaid || 0) + paidNow;
       order.pricing.balanceDue = 0;
       await order.save();
       return res.json({ success: true, message: `Balance of ₹${paidNow.toLocaleString()} settled successfully.`, order });
     }
 
-    return res.json({ success: true, message: 'Balance settlement recorded.' });
+    return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'Order not found.' });
   } catch (error) {
     next(error);
   }
@@ -376,11 +419,18 @@ async function payCustomerBalance(req, res, next) {
 async function payCustomerLateFee(req, res, next) {
   try {
     const { id } = req.params;
+    const { sessionId } = req.body || {};
     const memOrder = orderStore.findOrderByIdOrNumber(id);
     if (memOrder) {
       if (!_isOrderOwner(req, memOrder)) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
       }
+      const dueFee = Number(memOrder.lateFeeAmount || memOrder.pricing?.lateFeeAccrued || 0);
+      const check = _verifySettlementSession(req, sessionId, dueFee);
+      if (!check.ok) {
+        return res.status(check.status).json({ success: false, error: check.error, message: check.message });
+      }
+      if (check.session) markYoupiCaptured(check.session.sessionId, { utr: check.session.utr || check.session.transactionRef });
       if (memOrder.pricing) memOrder.pricing.lateFeeAccrued = 0;
       memOrder.lateFeeAmount = 0;
       memOrder.invoiceStatus = 'PAID_FULL';
@@ -393,12 +443,18 @@ async function payCustomerLateFee(req, res, next) {
       if (!_isOrderOwner(req, order)) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
       }
+      const dueFee = Number(order.pricing?.lateFeeAccrued || 0);
+      const check = _verifySettlementSession(req, sessionId, dueFee);
+      if (!check.ok) {
+        return res.status(check.status).json({ success: false, error: check.error, message: check.message });
+      }
+      if (check.session) markYoupiCaptured(check.session.sessionId, { utr: check.session.utr || check.session.transactionRef });
       order.pricing.lateFeeAccrued = 0;
       await order.save();
       return res.json({ success: true, message: 'Overdue penalty settled successfully.', order });
     }
 
-    return res.json({ success: true, message: 'Late fee settlement recorded.' });
+    return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'Order not found.' });
   } catch (error) {
     next(error);
   }

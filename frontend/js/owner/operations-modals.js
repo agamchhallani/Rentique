@@ -23,7 +23,10 @@ async function executeHandover() {
     btn.innerText = 'Dispatching...';
 
     try {
-        const res = await fetch(`/api/admin/operations/pickup/${id}`, { method: 'POST' });
+        const res = await fetch(`/api/admin/operations/pickup/${id}`, {
+            method: 'POST',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
             alert(`✓ Handover Successful!\n\nOrder ${id} is now actively deployed WITH CUSTOMER.`);
@@ -70,7 +73,7 @@ async function executeReturnCheckIn() {
     try {
         const res = await fetch(`/api/admin/operations/return/${id}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify({ condition, damageDeduction, damageNotes })
         });
         const data = await res.json().catch(() => ({}));
@@ -91,7 +94,10 @@ async function executeReturnCheckIn() {
 
 async function completeTurnaround(unitId) {
     try {
-        const res = await fetch(`/api/admin/operations/complete-turnaround/${unitId}`, { method: 'POST' });
+        const res = await fetch(`/api/admin/operations/complete-turnaround/${unitId}`, {
+            method: 'POST',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
             alert(data.message);
@@ -157,7 +163,7 @@ async function handleQuickDispatch(e) {
     try {
         const res = await fetch('/api/admin/operations/dispatch', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         const data = await res.json();

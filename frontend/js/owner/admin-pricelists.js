@@ -13,7 +13,9 @@ let pricingState = {
 
         async function fetchOverviewData() {
             try {
-                const res = await fetch('/api/admin/pricelists/overview');
+                const res = await fetch('/api/admin/pricelists/overview', {
+                    headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+                });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {

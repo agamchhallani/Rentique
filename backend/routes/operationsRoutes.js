@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const operationsController = require('../controllers/operationsController');
+const { auth } = require('../middleware/auth');
+const { requireStaffOrAdmin } = require('../middleware/rbac');
+
+router.use(auth, requireStaffOrAdmin);
 
 router.get('/', operationsController.getOperationsHub);
 router.post('/pickup/:id', operationsController.confirmPickup);

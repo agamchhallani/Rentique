@@ -87,7 +87,12 @@ function downloadCsvExport() {
     const cat = document.getElementById('filter-category')?.value || 'ALL';
     const seg = document.getElementById('filter-segment')?.value || 'ALL';
     const params = new URLSearchParams({ category: cat, segment: seg });
-    window.location.href = `/api/admin/reports/export-csv?${params.toString()}`;
+    const url = `/api/admin/reports/export-csv?${params.toString()}`;
+    if (window.RentiqueDownloadCsv) {
+        window.RentiqueDownloadCsv(url, 'rentique-executive-report.csv');
+    } else {
+        alert('Please sign in with an Owner or Staff account to export reports.');
+    }
     closeExportModal();
 }
 

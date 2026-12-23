@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/productController');
+const { auth } = require('../middleware/auth');
+const { requireStaffOrAdmin } = require('../middleware/rbac');
+
+router.use(auth, requireStaffOrAdmin);
 
 router.get('/', productController.getAdminInventory);
 router.get('/calendar', productController.getAdminCalendar);

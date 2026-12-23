@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     await fetch('/api/admin/products', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             name,
                             category: catObj ? catObj.name : 'Electronics',

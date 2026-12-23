@@ -2,11 +2,13 @@ const { transporter, fromEmail, fromName } = require('../config/mailer');
 const logger = require('../utils/logger');
 
 async function sendOtpEmail(recipientEmail, otp) {
-  const subject = `Your RENTIQUE Verification Code is ${otp}`;
+  const cleanRecipient = String(recipientEmail || '').replace(/[\r\n]/g, '').trim();
+  const cleanOtp = String(otp || '').replace(/\D/g, '').slice(0, 8);
+  const subject = `Your RENTIQUE Verification Code is ${cleanOtp}`;
 
-  const sender = (process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || fromEmail).trim();
+  const sender = (process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || fromEmail).replace(/[\r\n]/g, '').trim();
   const rawSenderDisplayName = process.env.SMTP_FROM_NAME || fromName || 'RENTIQUE';
-  const senderDisplayName = rawSenderDisplayName.replace(/^["']|["']$/g, '').trim();
+  const senderDisplayName = rawSenderDisplayName.replace(/[\r\n"']/g, '').trim();
 
   const html = `
     <!DOCTYPE html>
@@ -40,7 +42,7 @@ async function sendOtpEmail(recipientEmail, otp) {
           <!-- 6-digit OTP Box -->
           <div style="background: #fffdf5; border: 2px dashed #eab308; border-radius: 14px; padding: 20px 28px; display: inline-block; margin: 0 auto 28px auto;">
             <span style="font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 800; letter-spacing: 12px; color: #b45309; text-indent: 12px; display: block;">
-              ${otp}
+              ${cleanOtp}
             </span>
           </div>
 
@@ -67,16 +69,16 @@ async function sendOtpEmail(recipientEmail, otp) {
   try {
     const info = await transporter.sendMail({
       from: `"${senderDisplayName}" <${sender}>`,
-      to: recipientEmail,
+      to: cleanRecipient,
       subject,
       html,
-      text: `Your Rentique verification code is: ${otp}. It expires in 10 minutes.`
+      text: `Your Rentique verification code is: ${cleanOtp}. It expires in 10 minutes.`
     });
 
-    logger.info(`📧 Real OTP Email dispatched to ${recipientEmail} (MessageId: ${info.messageId})`);
+    logger.info(`📧 Real OTP Email dispatched to ${cleanRecipient} (MessageId: ${info.messageId})`);
     return { success: true, messageId: info.messageId };
   } catch (err) {
-    logger.error(`❌ Failed to deliver OTP email to ${recipientEmail}: ${err.message}`);
+    logger.error(`❌ Failed to deliver OTP email to ${cleanRecipient}: ${err.message}`);
     return { success: false, error: err.message };
   }
 }

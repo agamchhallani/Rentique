@@ -671,3 +671,41 @@ window.RentiqueSafeUrl = window.RentiqueSafeUrl || function (url, fallback) {
     if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/|images\/)/i.test(raw)) return raw;
     return fallback || '';
 };
+
+window.RentiqueGetToken = window.RentiqueGetToken || function () {
+    try {
+        return localStorage.getItem('rentique_token') || localStorage.getItem('rentflow_token') || '';
+    } catch (_) {
+        return '';
+    }
+};
+
+window.RentiqueAuthHeaders = window.RentiqueAuthHeaders || function (extra) {
+    const headers = Object.assign({}, extra || {});
+    const token = window.RentiqueGetToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+};
+
+window.RentiqueDownloadCsv = window.RentiqueDownloadCsv || async function (url, filename) {
+    try {
+        const res = await fetch(url, { headers: window.RentiqueAuthHeaders() });
+        if (!res.ok) {
+            alert(res.status === 401 || res.status === 403
+                ? 'Owner/Staff login is required to export reports.'
+                : `Export failed (HTTP ${res.status}).`);
+            return;
+        }
+        const blob = await res.blob();
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = filename || 'rentique-report.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+    } catch (_) {
+        alert('Network error exporting report.');
+    }
+};

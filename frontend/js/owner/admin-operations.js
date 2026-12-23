@@ -15,7 +15,9 @@ let operationsState = {
 
         async function fetchOperationsData() {
             try {
-                const res = await fetch('/api/admin/operations');
+                const res = await fetch('/api/admin/operations', {
+                    headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+                });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.success) {

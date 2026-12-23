@@ -4,14 +4,28 @@ const logger = require('../utils/logger');
 const youpiApiUrl = (process.env.YOUPI_API_URL || '').trim().replace(/\/+$/, '');
 const youpiMerchantId = (process.env.YOUPI_MERCHANT_ID || '').trim();
 const youpiApiKey = (process.env.YOUPI_MERCHANT_API_KEY || '').trim();
-const youpiWebhookSecret = (process.env.YOUPI_WEBHOOK_SECRET || process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex')).trim();
+const youpiWebhookSecret = process.env.YOUPI_WEBHOOK_SECRET
+  ? process.env.YOUPI_WEBHOOK_SECRET.trim()
+  : (process.env.JWT_SECRET
+      ? crypto.createHmac('sha256', process.env.JWT_SECRET).update('youpi-webhook-secret-v1').digest('hex')
+      : crypto.randomBytes(32).toString('hex'));
 const youpiUpiId = (process.env.YOUPI_UPI_ID || 'rentique.luxe@okaxis').trim();
 const youpiMerchantName = (process.env.YOUPI_MERCHANT_NAME || 'Rentique Luxe').trim();
 
 const youpiSessions = new Map();
 
+function isSafeExternalUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
+  } catch (_) {
+    return false;
+  }
+}
+
 function isExternalServerConfigured() {
-  return Boolean(youpiApiUrl && youpiMerchantId && youpiApiKey);
+  return Boolean(youpiApiUrl && youpiMerchantId && youpiApiKey && isSafeExternalUrl(youpiApiUrl));
 }
 
 function isLiveUpiConfigured() {
@@ -114,7 +128,8 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail =
           orderRef: quotationNumber,
           customerEmail,
           metadata: { paymentOption, gateway: 'YouPI-PG' }
-        })
+        }),
+        signal: AbortSignal.timeout(8000)
       });
 
       if (resp.ok) {

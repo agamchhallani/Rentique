@@ -152,24 +152,89 @@ async function runTests() {
   assert.strictEqual(fullVer.data.order.amountPaid, 14450);
   console.log('✓ Authenticated full-amount (₹14,450) YouPI confirmation OK:', fullVer.data.order.id);
 
-  const ops = await invokeApp('GET', '/api/admin/operations');
+  const replayVer = await invokeApp('POST', '/api/payments/youpi/verify', {
+    sessionId: fullSess.data.session.sessionId,
+    confirmPaid: true,
+    demoMode: false,
+    quotationId: 'QTE-FULL-1',
+    paymentOption: 'FULL_UPFRONT',
+    quotation: { quotationId: 'QTE-FULL-1', subtotal: 10500, segmentDiscount: 1050, securityDeposit: 5000, totalPayable: 14450 }
+  }, authHeader);
+  assert.strictEqual(replayVer.status, 409, 'Replaying a captured session must return 409 ALREADY_CAPTURED');
+  console.log('✓ Captured YouPI session replay blocked (HTTP 409)');
+
+  // Verify unauthenticated & CUSTOMER callers are strictly blocked on /api/admin/*
+  for (const ep of ['/api/admin/operations', '/api/admin/stats', '/api/admin/inventory', '/api/admin/reports']) {
+    const unauthAdmin = await invokeApp('GET', ep);
+    assert.strictEqual(unauthAdmin.status, 401, `Unauthenticated ${ep} must return 401`);
+    const custAdmin = await invokeApp('GET', ep, null, authHeader);
+    assert.strictEqual(custAdmin.status, 403, `CUSTOMER ${ep} must return 403`);
+  }
+  console.log('✓ Admin routes reject unauthenticated (401) and CUSTOMER (403)');
+
+  const ownerToken = jwt.sign(
+    { userId: 'usr_owner_1', email: 'owner@rentique.com', name: 'Owner', role: 'OWNER' },
+    JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+  const ownerHeader = { authorization: `Bearer ${ownerToken}` };
+
+  const ops = await invokeApp('GET', '/api/admin/operations', null, ownerHeader);
   assert.strictEqual(ops.status, 200);
   assert.ok(Array.isArray(ops.data.orders) && ops.data.orders.length >= 2, 'Operations Hub must contain live purchased orders');
   assert.ok(ops.data.orders.some(o => o.orderNumber === fullVer.data.order.orderNumber && o.operationalStage === 'RESERVED'));
 
-  const stats = await invokeApp('GET', '/api/admin/stats');
+  const stats = await invokeApp('GET', '/api/admin/stats', null, ownerHeader);
   assert.strictEqual(stats.status, 200);
   assert.ok(stats.data.totalRevenue >= 14450, 'Admin stats revenue must include new order');
   assert.ok(stats.data.activeRentals >= 2, 'Admin stats activeRentals must include new orders');
 
-  const inv = await invokeApp('GET', '/api/admin/inventory');
+  const inv = await invokeApp('GET', '/api/admin/inventory', null, ownerHeader);
   assert.strictEqual(inv.status, 200);
   assert.ok(inv.data.summary.reservedUnits >= 1, 'Admin inventory reservedUnits must update immediately');
 
-  const reports = await invokeApp('GET', '/api/admin/reports');
+  const reports = await invokeApp('GET', '/api/admin/reports', null, ownerHeader);
   assert.strictEqual(reports.status, 200);
   assert.ok(reports.data.kpis.totalBookings >= 2);
   console.log('✓ Owner Portal APIs (operations, stats, inventory, reports) updated immediately!');
+
+  // Verify admin validation rejects bad inputs for authorized OWNER caller
+  const badProd = await invokeApp('POST', '/api/admin/inventory/products', { name: 'Bad', dailyRate: -10, stockCount: 1 }, ownerHeader);
+  assert.strictEqual(badProd.status, 400);
+  const badStatus = await invokeApp('PUT', '/api/admin/inventory/units/UNIT-1/status', { status: 'HACKED' }, ownerHeader);
+  assert.strictEqual(badStatus.status, 400);
+  const badPl = await invokeApp('POST', '/api/admin/pricelists', { name: 'Evil', discountPercent: 150 }, ownerHeader);
+  assert.strictEqual(badPl.status, 400);
+  const badDmg = await invokeApp('POST', '/api/admin/operations/return/not_a_valid_id', { damageFee: -50 }, ownerHeader);
+  assert.strictEqual(badDmg.status, 400);
+  const badRule = await invokeApp('POST', '/api/admin/rules', { name: 'Bad', type: 'UNLIMITED', value: 10 }, ownerHeader);
+  assert.strictEqual(badRule.status, 400);
+  const nonObjOps = await invokeApp('POST', '/api/admin/operations/return/not_a_valid_object_id', { damageFee: 0 }, ownerHeader);
+  assert.strictEqual(nonObjOps.status, 404);
+  console.log('✓ Authorized admin input validation checks passed!');
+
+  // Verify free balance settlement waiver is blocked without verified payment session
+  const depSess = await invokeApp('POST', '/api/payments/youpi/create-session', {
+    amount: 5000,
+    demoMode: false,
+    quotationId: 'QTE-DEP-1',
+    paymentOption: 'DEPOSIT_ESCROW',
+    quotation: { quotationId: 'QTE-DEP-1', subtotal: 10500, segmentDiscount: 1050, securityDeposit: 5000, totalPayable: 14450 }
+  }, authHeader);
+  assert.strictEqual(depSess.status, 200);
+  const depVer = await invokeApp('POST', '/api/payments/youpi/verify', {
+    sessionId: depSess.data.session.sessionId,
+    confirmPaid: true,
+    paymentOption: 'DEPOSIT_ESCROW',
+    customerName: 'Test Buyer',
+    customerEmail: 'buyer@rentique.com',
+    quotation: { quotationId: 'QTE-DEP-1', subtotal: 10500, segmentDiscount: 1050, securityDeposit: 5000, totalPayable: 14450 }
+  }, authHeader);
+  assert.strictEqual(depVer.status, 200);
+  const freeWaive = await invokeApp('POST', `/api/customer/rentals/${depVer.data.order.id}/pay-balance`, {}, authHeader);
+  assert.strictEqual(freeWaive.status, 400, 'Free balance waiver without verified payment session must return 400');
+  assert.strictEqual(freeWaive.data.error, 'PAYMENT_VERIFICATION_REQUIRED');
+  console.log('✓ Free balance waiver blocked (HTTP 400 PAYMENT_VERIFICATION_REQUIRED)');
 
   const html = fs.readFileSync(path.resolve(__dirname, '../../frontend/html/booking/checkout.html'), 'utf8');
   const js = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/booking/checkout.js'), 'utf8');

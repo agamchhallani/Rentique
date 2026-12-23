@@ -39,7 +39,7 @@ async function handleSavePricelist(e) {
     try {
         const res = await fetch(url, {
             method,
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         const result = await res.json().catch(() => ({}));
@@ -57,7 +57,10 @@ async function handleSavePricelist(e) {
 
 async function duplicatePricelist(id) {
     try {
-        const res = await fetch(`/api/admin/pricelists/${id}/duplicate`, { method: 'POST' });
+        const res = await fetch(`/api/admin/pricelists/${id}/duplicate`, {
+            method: 'POST',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const result = await res.json().catch(() => ({}));
         if (res.ok && result.success) {
             alert(result.message);
@@ -72,7 +75,10 @@ async function duplicatePricelist(id) {
 
 async function togglePricelistStatus(id) {
     try {
-        const res = await fetch(`/api/admin/pricelists/${id}/status`, { method: 'PUT' });
+        const res = await fetch(`/api/admin/pricelists/${id}/status`, {
+            method: 'PUT',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const result = await res.json().catch(() => ({}));
         if (res.ok && result.success) {
             await fetchOverviewData();
@@ -131,7 +137,7 @@ async function handleSaveDiscountRule(e) {
     try {
         const res = await fetch(url, {
             method,
-            headers: { 'Content-Type': 'application/json' },
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         const result = await res.json().catch(() => ({}));
@@ -151,7 +157,10 @@ async function deleteDiscountRule(id) {
     if (!confirm('Are you sure you want to delete this discount rule? This will immediately remove it from the pricing engine.')) return;
 
     try {
-        const res = await fetch(`/api/admin/rules/${id}`, { method: 'DELETE' });
+        const res = await fetch(`/api/admin/rules/${id}`, {
+            method: 'DELETE',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
         const result = await res.json();
         if (result.success) {
             await fetchOverviewData();

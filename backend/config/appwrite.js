@@ -9,13 +9,24 @@ function getAppwriteSettings() {
   };
 }
 
+function isSafeAppwriteEndpoint(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:') return true;
+    return parsed.protocol === 'http:' && process.env.NODE_ENV !== 'production' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
+  } catch (_) {
+    return false;
+  }
+}
+
 function isAppwriteConfigured() {
   const { endpoint, projectId } = getAppwriteSettings();
   return Boolean(
     endpoint &&
     projectId &&
     !projectId.includes('your_appwrite') &&
-    !endpoint.includes('your_appwrite')
+    !endpoint.includes('your_appwrite') &&
+    isSafeAppwriteEndpoint(endpoint)
   );
 }
 
@@ -44,7 +55,8 @@ async function createAppwriteEmailToken(email, userId = null) {
     body: JSON.stringify({
       userId: targetUserId,
       email: String(email).trim().toLowerCase()
-    })
+    }),
+    signal: AbortSignal.timeout(8000)
   });
 
   const data = await res.json();
@@ -72,7 +84,8 @@ async function verifyAppwriteTokenSession(userId, secret) {
     body: JSON.stringify({
       userId: String(userId).trim(),
       secret: String(secret).trim()
-    })
+    }),
+    signal: AbortSignal.timeout(8000)
   });
 
   const data = await res.json();

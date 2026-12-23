@@ -36,7 +36,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const loadStats = async () => {
                 try {
-                    const res = await fetch('/api/admin/stats');
+                    const res = await fetch('/api/admin/stats', {
+                        headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+                    });
                     if (res.ok) {
                         const stats = await res.json();
                         if (revEl) revEl.innerText = '₹' + Number(stats.totalRevenue || 0).toLocaleString();
@@ -75,7 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 try {
                     await fetch('/api/admin/products', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ name, price, stock, category })
                     });
                 } catch (err) {

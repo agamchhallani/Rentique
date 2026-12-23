@@ -6,6 +6,7 @@ const {
   markYoupiObserved,
   markYoupiCaptured,
   verifyYoupiSignature,
+  isExternalServerConfigured,
   getYoupiConfig
 } = require('../config/youpi');
 const Quotation = require('../models/Quotation');
@@ -395,12 +396,30 @@ async function verifyYoupiPayment(req, res, next) {
       });
     }
 
+    if (session.status === 'CAPTURED') {
+      return res.status(409).json({
+        success: false,
+        error: 'ALREADY_CAPTURED',
+        message: 'This payment session has already been redeemed for an order.'
+      });
+    }
+    if (session.expiresAt && new Date(session.expiresAt).getTime() < Date.now()) {
+      return res.status(410).json({
+        success: false,
+        error: 'SESSION_EXPIRED',
+        message: 'This payment session has expired. Please start a new checkout.'
+      });
+    }
+
     const cleanUtr = String(utr || session.utr || '').trim().slice(0, 64);
     const isDemoZero = Boolean(session.isDemo && Number(session.amount) === 0);
     const hasValidUtr = cleanUtr.length >= 6 && /^[a-zA-Z0-9_-]+$/.test(cleanUtr);
+    const requireGatewayProof = isExternalServerConfigured() && process.env.NODE_ENV === 'production' && !isDemoZero;
     const selfConfirmed = isDemoZero
       ? Boolean(req.body.confirmPaid === true || req.body.selfConfirmed === true)
-      : Boolean(hasValidUtr || req.body.confirmPaid === true || req.body.selfConfirmed === true);
+      : (requireGatewayProof
+          ? Boolean(session.status === 'OBSERVED_SUCCESS' || hasValidUtr)
+          : Boolean(hasValidUtr || req.body.confirmPaid === true || req.body.selfConfirmed === true));
 
     if (!selfConfirmed) {
       return res.status(400).json({
@@ -479,6 +498,13 @@ async function simulateYoupiDemoPayment(req, res, next) {
       });
     }
 
+    if (process.env.NODE_ENV === 'production' && Number(session.amount) > 0) {
+      return res.status(403).json({
+        success: false,
+        error: 'DEMO_MODE_DISABLED',
+        message: 'Demo simulation for non-zero payments is disabled in production.'
+      });
+    }
     if (!session.isDemo && Number(session.amount) !== 0 && session.mode !== 'YOUPI_SANDBOX') {
       return res.status(403).json({
         success: false,
