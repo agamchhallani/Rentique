@@ -22,7 +22,6 @@ log = logging.getLogger("rentique_ai")
 ALLOWED_IMG = {b"\xff\xd8\xff": "jpeg", b"\x89PNG": "png", b"RIFF": "webp"}
 _lock = threading.Lock()
 
-
 def sniff_image(b: bytes):
     for sig, kind in ALLOWED_IMG.items():
         if b.startswith(sig):
@@ -30,12 +29,10 @@ def sniff_image(b: bytes):
             return kind
     return None
 
-
 def _load(factory, label):
     try: return factory(), None
     except Exception as e:
         log.warning("%s unavailable: %s", label, e); return None, f"{label} unavailable: {type(e).__name__}"
-
 
 def create_app(models_dir=None, api_key=None, category_map=None, data_dir=None) -> Flask:
     app = Flask(__name__)

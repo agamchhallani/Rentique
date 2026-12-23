@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
 KEY = "test-key"; H = {"X-API-Key": KEY}
 
-
 def events(n_days=70, seed=0, with_results=True):
     rng = np.random.default_rng(seed); rows = []
     start = pd.Timestamp("2026-06-01")
@@ -23,7 +22,6 @@ def events(n_days=70, seed=0, with_results=True):
         if d % 5 == 0:
             rows.append({"ts": start + pd.Timedelta(days=d), "event_type": "search", "query": "Camping tent", "results_count": 0 if with_results else np.nan, "category": "Sports & Fitness"})
     return pd.DataFrame(rows)
-
 
 class DemandTests(unittest.TestCase):
     def test_trend_and_gates(self):
@@ -54,7 +52,6 @@ class DemandTests(unittest.TestCase):
         bt = demand.backtest(s)
         self.assertGreater(bt["folds_used"], 1)
 
-
 class RecommenderTests(unittest.TestCase):
     cat = pd.DataFrame([
         {"product_id": "1", "title": "Wooden dining table", "category": "Furniture", "description": "seats six", "rental_price_per_day": 300, "location": "Pune", "delivery_options": "pickup|delivery", "tags": "party", "approved": True, "booked_ranges": "2026-11-01..2026-11-05"},
@@ -77,7 +74,6 @@ class RecommenderTests(unittest.TestCase):
         self.assertTrue(all(x["bookable_for_requested_dates"] is None for x in out["results"]))
         self.assertTrue(is_available("", "2026-01-01", "2026-01-02"))
 
-
 class PriceTests(unittest.TestCase):
     def test_parse_and_prep(self):
         self.assertEqual(price.parse_money("₹14,999"), 14999.0); self.assertTrue(np.isnan(price.parse_money(None)))
@@ -88,7 +84,6 @@ class PriceTests(unittest.TestCase):
     def test_estimate_labelled_retail(self):
         e = price.PriceEstimator(MODELS, "furniture").estimate("wooden bedside table with drawer", "modern home")
         self.assertFalse(e["is_rental_price"]); self.assertEqual(e["kind"], "retail_price_estimate"); self.assertGreater(e["estimated_retail_price"], 0)
-
 
 class TextTests(unittest.TestCase):
     def test_grouped_eval_no_group_leak_and_insufficient(self):
@@ -104,10 +99,8 @@ class TextTests(unittest.TestCase):
         m2 = tc.TextCategorizer(MODELS, {p["source_label"]: "Occasion-based Clothing"})
         self.assertEqual(m2.predict("Men's waterproof rain jacket", "hooded jacket")["rentique_category"], "Occasion-based Clothing")
 
-
 def png_bytes():
     b = io.BytesIO(); Image.new("RGB", (8, 8), "red").save(b, "PNG"); return b.getvalue()
-
 
 @unittest.skipUnless((MODELS / "text_classifier.joblib").exists(), "train text model first")
 class ServiceTests(unittest.TestCase):
@@ -131,7 +124,6 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.c.post("/v1/categorize/image", headers=H).status_code, 400)
         r = self.c.post("/v1/categorize/image", data={"image": (io.BytesIO(b"<?php evil ?>"), "a.jpg")}, headers=H, content_type="multipart/form-data")
         self.assertEqual(r.status_code, 415)   # content sniffed, extension ignored
-        # no image model in this environment -> 503 with manual fallback, not a crash
         r = self.c.post("/v1/categorize/image", data={"image": (io.BytesIO(png_bytes()), "a.png")}, headers=H, content_type="multipart/form-data")
         if not self.app.view_functions or r.status_code == 503: self.assertEqual(r.get_json()["error"], "model_unavailable")
         r = self.c.post("/v1/categorize/image", data={"image": (io.BytesIO(png_bytes()), "a.png"), "title": "rain jacket"}, headers=H, content_type="multipart/form-data")
@@ -168,11 +160,9 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 503); self.assertIn("fallback", r.get_json())
         self.assertEqual(c.get("/health").get_json()["status"], "ok")
 
-
 class MiscTests(unittest.TestCase):
     def test_sniff(self):
         self.assertEqual(sniff_image(png_bytes()), "png"); self.assertIsNone(sniff_image(b"GIF89a")); self.assertIsNone(sniff_image(b"RIFFxxxxAVI "))
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

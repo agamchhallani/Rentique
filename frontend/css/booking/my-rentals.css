@@ -1,4 +1,3 @@
-/* Specific layout styling adhering 100% to 21st.dev luxury design system tokens */
         .rentals-summary-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -16,7 +15,6 @@
             }
         }
 
-        /* Rental Card Container */
         .rental-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -34,7 +32,6 @@
             transform: translateY(-2px);
         }
 
-        /* Visual Lifecycle Progress Stepper */
         .lifecycle-stepper {
             display: flex;
             align-items: center;
@@ -88,7 +85,6 @@
             transform: translateY(-50%);
         }
 
-        /* Document Badge */
         .doc-btn {
             display: inline-flex;
             align-items: center;
@@ -115,7 +111,6 @@
             background: var(--bg-muted);
         }
 
-        /* Countdown Tag */
         .countdown-pill {
             display: inline-flex;
             align-items: center;

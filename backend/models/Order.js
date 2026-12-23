@@ -7,7 +7,7 @@ const OrderItemSchema = new mongoose.Schema({
     required: true
   },
   productName: { type: String, required: true },
-  unitId: { type: String, required: true }, // Physical asset tag e.g. "CAM-FX3-U1"
+  unitId: { type: String, required: true },
   serialNumber: { type: String, default: '' },
   quantity: { type: Number, default: 1 }
 }, { _id: false });

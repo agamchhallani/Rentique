@@ -23,9 +23,6 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-/**
- * Generates an XML sitemap covering all public Rentique pages and product URLs.
- */
 async function buildSitemapXml(baseUrl = 'https://rentique.luxury') {
   const cleanBase = String(baseUrl).replace(/\/+$/, '');
   const now = new Date();

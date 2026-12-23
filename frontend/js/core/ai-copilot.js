@@ -1,11 +1,9 @@
-
 (function () {
     'use strict';
 
     if (window.RentFlowCopilotInitialized) return;
     window.RentFlowCopilotInitialized = true;
 
-    // 1. CENTRALIZED PRODUCT CATALOG & MORE DATA (Managed by more_data.py)
     // <MORE_DATA_START>
     const MOCK_CATALOG = [
         {
@@ -836,7 +834,6 @@
 ];
     // <MORE_DATA_END>
 
-    // 2. STYLESHEET INJECTION (Scoped strictly to .copilot-* to preserve UI)
     const COPILOT_CSS = `
         .copilot-launcher-fab {
             position: fixed;
@@ -1942,7 +1939,7 @@
 
         if (q.includes('hello') || q.includes('hi') || q.includes('hey') || q.includes('help')) {
             return {
-                text: `Hello! I am your **Rentique Assistant**. I can recommend cameras, outdoor glamping packages, audio gear, compare projector specifications, or calculate multi-day duration discounts. 
+                text: `Hello! I am your **Rentique Assistant**. I can recommend cameras, outdoor glamping packages, audio gear, compare projector specifications, or calculate multi-day duration discounts.
 
 Try selecting one of the suggested prompts below, or type your equipment needs!`
             };
@@ -2182,7 +2179,7 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                         source: data.source || 'gemini-3.5-flash-lite'
                     });
                 } else {
-                    // Fallback to contextual heuristic if backend reported issue
+
                     const fallback = generateCopilotResponse(text, context);
                     copilotChatHistory.push({ role: 'assistant', content: fallback.text });
                     appendAiResponse(fallback);
@@ -2216,7 +2213,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
                     ${formatMarkdownText(resp.text)}
             `;
 
-            // If products are recommended, render product cards with Direct Booking + Checkout + Availability Checker
             if (resp.products && resp.products.length > 0) {
                 const defDates = getDefaultDates(3);
                 const authState = getCopilotAuth();
@@ -2438,7 +2434,6 @@ Try selecting one of the suggested prompts below, or type your equipment needs!`
             }
         });
 
-        // Delegated Click Handlers for Direct Booking, Direct Checkout Redirect & Availability Checks inside AI Cards
         body.addEventListener('click', async (e) => {
             const toggleDirectBtn = e.target.closest('.copilot-btn-direct-book:not(.copilot-btn-start-booking):not(.copilot-btn-confirm-booking)');
             if (toggleDirectBtn) {

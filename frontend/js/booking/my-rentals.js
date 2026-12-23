@@ -262,19 +262,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 14px; flex-wrap: wrap; gap: 10px;">
                                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                     <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Documents:</span>
-                                    
+
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="contract">
                                         📄 Rental Agreement
                                     </button>
-                                    
+
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="invoice">
                                         🧾 Tax Invoice
                                     </button>
-                                    
+
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="pickupPass" ${order.availableDocuments?.pickupPass ? '' : 'disabled title="Available upon confirmation"'}>
                                         🎫 Handover Pass (${order.pickupDocumentId || 'Pending'})
                                     </button>
-                                    
+
                                     <button type="button" class="doc-btn btn-view-doc" data-id="${order.id}" data-type="returnSlip" ${order.availableDocuments?.returnSlip ? '' : 'disabled title="Generated upon return inspection"'}>
                                         📋 Return Slip (${order.returnDocumentId || 'Pending'})
                                     </button>

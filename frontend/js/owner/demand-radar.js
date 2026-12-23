@@ -1,5 +1,3 @@
-// Telemetry dataset & scoring logic live in /js/owner/radar-telemetry.js + live Python engine /api/analytics/demand-radar
-
 document.addEventListener('DOMContentLoaded', async () => {
             const data = RentFlowRadar.getSampleData();
             const oppGrid = document.getElementById('opp-grid');
@@ -54,7 +52,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
 
-            // 1. Render Top Inventory Opportunities
             oppGrid.innerHTML = data.inventoryOpportunities.map(opp => `
                 <div class="opp-card">
                     <div class="opp-rank-badge">#${Number(opp.rank || 0)}</div>
@@ -92,7 +89,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
             `).join('');
 
-            // 2. Render Category Scarcity List
             catList.innerHTML = data.categories.map(cat => `
                 <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
@@ -117,7 +113,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>
             `).join('');
 
-            // 3. Render Regional Hotspots
             regTbody.innerHTML = data.regionalHotspots.map(r => `
                 <tr>
                     <td><strong>${r.city}</strong></td>
@@ -127,7 +122,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </tr>
             `).join('');
 
-            // Enforce Owner-Only Access Guard for Demand Radar
             function checkOwnerAccess() {
                 const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
                 const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || 'user').toLowerCase();

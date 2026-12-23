@@ -1,6 +1,3 @@
-/**
- * Owner Inventory Module: Filterable Fleet Table & View Switcher
- */
 function populateCategories() {
     const sel = document.getElementById('filter-category');
     if (!sel) return;

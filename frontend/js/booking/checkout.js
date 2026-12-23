@@ -66,7 +66,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.warn("Backend quotation fetch fallback active", err);
     }
 
-    // Resilient Client-Side Cart-to-Quotation Fallback
     const pad2 = (n) => String(n).padStart(2, '0');
     const fmtLocal = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const devToday = new Date();
@@ -275,7 +274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         canvas.height = rect.height;
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
-        ctx.strokeStyle = '#d4af37'; // Royal Gold signature ink
+        ctx.strokeStyle = '#d4af37';
     };
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);

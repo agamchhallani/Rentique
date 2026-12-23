@@ -9,13 +9,11 @@ import pandas as pd, numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-
 def _naive_ts(v):
     ts = pd.Timestamp(v)
     if pd.isna(ts):
         return ts
     return ts.tz_localize(None) if ts.tzinfo is not None else ts
-
 
 def _ranges(s):
     out = []
@@ -29,7 +27,6 @@ def _ranges(s):
             except Exception: pass
     return out
 
-
 def is_available(booked_ranges, start, end) -> bool:
     try:
         s, e = _naive_ts(start), _naive_ts(end)
@@ -38,7 +35,6 @@ def is_available(booked_ranges, start, end) -> bool:
     if pd.isna(s) or pd.isna(e) or s > e:
         return False
     return not any(s <= b and a <= e for a, b in _ranges(booked_ranges))
-
 
 class Recommender:
     def __init__(self, catalogue: pd.DataFrame):

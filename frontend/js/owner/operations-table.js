@@ -1,6 +1,3 @@
-/**
- * Owner Operations Module: Ledger Table, Filters & View Switcher
- */
 function renderOperationsTable() {
     const tbody = document.getElementById('operations-table-body');
     if (!tbody) return;

@@ -1,7 +1,3 @@
-/**
- * Date arithmetic and interval overlap utilities for RentFlow
- */
-
 function addHours(date, hours) {
   const base = new Date(date);
   const baseMs = Number.isNaN(base.getTime()) ? Date.now() : base.getTime();
@@ -31,10 +27,6 @@ function calculateDurationInHours(startDate, endDate) {
   return Math.ceil(diffMs / (1000 * 60 * 60));
 }
 
-/**
- * Checks if two intervals overlap: [startA, endA] and [startB, endB]
- * Standard interval overlap: (startA < endB) && (endA > startB)
- */
 function isOverlapping(startA, endA, startB, endB) {
   const sA = new Date(startA).getTime();
   const eA = new Date(endA).getTime();
@@ -44,15 +36,11 @@ function isOverlapping(startA, endA, startB, endB) {
   return sA < eB && eA > sB;
 }
 
-/**
- * Calculate late fee compounding based on return deadline and daily penalty percent
- */
 function calculateLateFee(scheduledEndDate, actualReturnDate, dailyRate, lateFeePercentDaily = 15) {
   const scheduled = new Date(scheduledEndDate);
   const actual = actualReturnDate ? new Date(actualReturnDate) : new Date();
   const overdueMs = actual.getTime() - scheduled.getTime();
 
-  // If dates are invalid, not overdue, or overdue by less than 1 hour grace period
   if (Number.isNaN(overdueMs) || overdueMs <= 60 * 60 * 1000) return 0;
 
   const overdueDays = Math.ceil(overdueMs / (1000 * 60 * 60 * 24));

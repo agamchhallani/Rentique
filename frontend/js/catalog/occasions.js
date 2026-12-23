@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             container.innerHTML = catalog.occasions.map(occ => {
                 const prods = catalog.products || catalog.rawProducts || [];
-                const sampleMatches = prods.filter(p => 
+                const sampleMatches = prods.filter(p =>
                     (p.occasionTags && p.occasionTags.includes(occ.id)) ||
                     (p.occasions && p.occasions.includes(occ.id))
                 );
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
                             ${occ.description}
                         </p>
-                        
+
                         <div style="margin-bottom: 16px; flex: 1;">
                             <strong style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: block; margin-bottom: 6px;">
                                 Typical Cross-Category Essentials:

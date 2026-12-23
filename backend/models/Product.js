@@ -56,7 +56,7 @@ const ProductSchema = new mongoose.Schema({
     min: 0,
     default: 1
   },
-  // Multi-unit pricing tiers
+
   hourlyRate: {
     type: Number,
     required: true,

@@ -1,16 +1,15 @@
 document.addEventListener('DOMContentLoaded', async () => {
-            // Role Guard: Fleet & Seller management is for verified owners and admins only
+
             const user = localStorage.getItem('rentique_user') || localStorage.getItem('rentflow_user');
             const role = (localStorage.getItem('rentique_role') || localStorage.getItem('rentflow_role') || '').toLowerCase();
             const isOwner = Boolean(user && (role === 'seller' || role === 'owner' || role === 'admin' || role === 'staff'));
 
             if (!isOwner) {
-                // Rental portal customers are automatically guided back to the rental catalog
+
                 window.location.replace('products.html');
                 return;
             }
 
-            // Check for pre-fill from Demand Radar
             const urlParams = new URLSearchParams(window.location.search);
             const preTitle = urlParams.get('title');
             const preCategory = urlParams.get('category');
@@ -31,7 +30,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             }
 
-            // Fetch stats with demo fallback
             const revEl = document.getElementById('admin-revenue');
             const rentEl = document.getElementById('admin-rentals');
             const prodEl = document.getElementById('admin-total-products');
@@ -65,7 +63,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ch.onmessage = () => loadStats();
             }
 
-            // Add Product form
             const addForm = document.getElementById('add-product-form');
             if (addForm) {
                 addForm.addEventListener('submit', async (e) => {
@@ -90,7 +87,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 setTimeout(() => msg.style.display = 'none', 3000);
                 e.target.reset();
 
-                // Refresh stats locally
                 const currCount = parseInt(document.getElementById('admin-total-products').innerText, 10) || 19;
                 document.getElementById('admin-total-products').innerText = `${currCount + 1} Items`;
                 });

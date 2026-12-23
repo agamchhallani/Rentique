@@ -1,6 +1,3 @@
-/**
- * Pricing Page Controller: Membership Tier Interactions
- */
 (function (root) {
     'use strict';
 

@@ -115,7 +115,7 @@ let selectedRole = 'renter';
                 feedback.style.display = 'none';
 
                 showSuccess(`6-digit verification code sent to ${email}! Please check your Gmail inbox and spam folder.`);
-                
+
                 const otpInput = document.getElementById('signup-otp-input');
                 if (otpInput) {
                     otpInput.value = '';
@@ -438,7 +438,7 @@ let selectedRole = 'renter';
                                 width: 380,
                                 logo_alignment: 'left'
                             });
-                            // If official button successfully rendered, hide fallback button
+
                             if (officialWrap.childNodes.length > 0 && fallbackBtn) {
                                 fallbackBtn.style.display = 'none';
                             }
@@ -477,7 +477,6 @@ let selectedRole = 'renter';
             if (!response || !response.credential) return;
             await executeGoogleLogin({ credential: response.credential });
         }
-
 
         async function triggerDirectGoogleLogin() {
             hideAlerts();
@@ -579,7 +578,7 @@ let selectedRole = 'renter';
 
             try {
                 const roleToSend = (selectedRole === 'owner') ? 'SELLER' : 'CUSTOMER';
-                // Request compulsory 6-digit OTP
+
                 const res = await fetch('/api/auth/google', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -596,7 +595,6 @@ let selectedRole = 'renter';
                     return;
                 }
 
-                // Step 2: Transition to compulsory 6-digit OTP entry
                 document.getElementById('google-step-email').style.display = 'none';
                 document.getElementById('google-step-otp').style.display = 'block';
                 document.getElementById('google-otp-target-email').innerText = activeGoogleEmail;
@@ -750,7 +748,6 @@ let selectedRole = 'renter';
                     return;
                 }
 
-                // If backend enforces mandatory 6-digit Gmail OTP step, open OTP modal step 2
                 if (data.requireOtp || !data.token) {
                     activeGoogleEmail = data.email || data.identifier || authPayload.email || '';
                     activeGoogleName = authPayload.name || (activeGoogleEmail ? activeGoogleEmail.split('@')[0] : 'Google User');

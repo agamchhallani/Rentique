@@ -231,7 +231,6 @@
             box-shadow: 0 2px 8px rgba(212, 175, 55, 0.28);
         }
 
-        /* Direct Google Sign-In Luxury Styling */
         .google-auth-section {
             margin-bottom: 0.5rem;
         }
@@ -302,7 +301,6 @@
             padding: 0 14px;
         }
 
-        /* Direct Google Account Chooser Dialog */
         .google-chooser-overlay {
             position: fixed;
             top: 0;

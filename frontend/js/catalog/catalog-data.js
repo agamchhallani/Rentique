@@ -1,6 +1,3 @@
-/**
- * Rentique Catalog Data Module (Categories, Occasions, Products, Duration Tiers)
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define([], factory);
@@ -12,9 +9,6 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    // =========================================================================
-    // 1. THE 16 OFFICIAL RENTIQUE CATEGORIES (With Full Subcategories)
-    // =========================================================================
     const CATEGORIES = [
         {
             id: 'furniture',
@@ -130,9 +124,6 @@
         }
     ];
 
-    // =========================================================================
-    // 2. THE 15 CURATED RENTIQUE OCCASIONS
-    // =========================================================================
     const OCCASIONS = [
         {
             id: 'birthday-party',
@@ -241,11 +232,8 @@
         }
     ];
 
-    // =========================================================================
-    // 3. MASTER PRODUCTS REPOSITORY (Covering All 16 Categories)
-    // =========================================================================
     const PRODUCTS = [
-        // 1. Electronics (Preserved Product 1)
+
         {
             id: '1',
             sku: 'CAM-FX3-001',
@@ -292,7 +280,6 @@
             tags: ['camera', 'sony', 'cinema', '4k', 'video', 'fx3', 'filmmaking']
         },
 
-        // 2. Travel Essentials (Preserved Product 2)
         {
             id: '2',
             sku: 'GLP-YRT-002',
@@ -337,7 +324,6 @@
             tags: ['glamping', 'tent', 'outdoor', 'yurt', 'camping', 'luxury']
         },
 
-        // 3. Furniture
         {
             id: 'FURN-01',
             sku: 'FUR-SOF-003',
@@ -373,7 +359,6 @@
             tags: ['sofa', 'furniture', 'chesterfield', 'leather', 'living', 'luxury']
         },
 
-        // 4. Furniture (Royal Jhula Swing)
         {
             id: 'FURN-02',
             sku: 'FUR-JHU-004',
@@ -409,7 +394,6 @@
             tags: ['jhula', 'swing', 'wedding', 'haldi', 'mehendi', 'furniture', 'brass']
         },
 
-        // 5. Home Appliances
         {
             id: 'APP-01',
             sku: 'APP-DYS-005',
@@ -445,7 +429,6 @@
             tags: ['air purifier', 'dyson', 'heater', 'appliances', 'clean air']
         },
 
-        // 6. Event & Wedding Items (Truss & Mandap)
         {
             id: 'EVT-01',
             sku: 'EVT-MAN-006',
@@ -483,7 +466,6 @@
             tags: ['mandap', 'wedding', 'event', 'tent', 'decor', 'marriage']
         },
 
-        // 7. Event & Wedding Items (Bose L1 Pro32 Sound Array)
         {
             id: 'EVT-02',
             sku: 'EVT-BOS-007',
@@ -522,7 +504,6 @@
             tags: ['sound', 'speaker', 'bose', 'audio', 'dj', 'wedding', 'sangeet', 'party']
         },
 
-        // 8. Bikes, Scooters & Cycles (Royal Enfield)
         {
             id: 'BIKE-01',
             sku: 'BIK-ENF-008',
@@ -558,7 +539,6 @@
             tags: ['bike', 'royalenfield', 'cruiser', 'motorcycle', 'scooter', 'ride']
         },
 
-        // 9. Party Items (360 Video Booth)
         {
             id: 'PRTY-01',
             sku: 'PRT-360-009',
@@ -594,7 +574,6 @@
             tags: ['photobooth', '360', 'party', 'video', 'birthday', 'sangeet', 'wedding']
         },
 
-        // 10. Home & Garden Equipment
         {
             id: 'GRDN-01',
             sku: 'GDN-MOW-010',
@@ -630,7 +609,6 @@
             tags: ['garden', 'mower', 'lawn', 'tools', 'husqvarna', 'grass']
         },
 
-        // 11. Books & Study Material
         {
             id: 'BOOK-01',
             sku: 'BOK-UPS-011',
@@ -666,7 +644,6 @@
             tags: ['upsc', 'books', 'study', 'ias', 'notes', 'education']
         },
 
-        // 12. Musical Instruments (Yamaha Grand Piano)
         {
             id: 'MUS-01',
             sku: 'MUS-PIA-012',
@@ -702,7 +679,6 @@
             tags: ['piano', 'yamaha', 'musical', 'keyboard', 'wedding', 'sangeet']
         },
 
-        // 13. Beauty & Personal Styling
         {
             id: 'BTY-01',
             sku: 'BTY-DYS-013',
@@ -738,7 +714,6 @@
             tags: ['dyson', 'airwrap', 'hair', 'styling', 'beauty', 'bridal', 'wedding']
         },
 
-        // 14. Jewellery & Accessories
         {
             id: 'JWL-01',
             sku: 'JWL-KND-014',
@@ -774,7 +749,6 @@
             tags: ['jewellery', 'kundan', 'polki', 'necklace', 'choker', 'wedding', 'bridal']
         },
 
-        // 15. Decoration & Aesthetic
         {
             id: 'DEC-01',
             sku: 'DEC-URL-015',
@@ -810,7 +784,6 @@
             tags: ['decor', 'haldi', 'mehendi', 'urli', 'brass', 'festivals', 'housewarming']
         },
 
-        // 16. Occasion-Based Clothing
         {
             id: 'CLTH-01',
             sku: 'CLT-LEH-016',
@@ -846,7 +819,6 @@
             tags: ['clothing', 'lehenga', 'bridal', 'wedding', 'saree', 'couture']
         },
 
-        // 17. Kitchen & Household Equipment
         {
             id: 'KTCH-01',
             sku: 'KTC-BUF-017',
@@ -882,7 +854,6 @@
             tags: ['catering', 'chafing', 'kitchen', 'buffet', 'food warmer', 'party']
         },
 
-        // 18. Others (Foldable Transport Wheelchair)
         {
             id: 'OTHR-01',
             sku: 'OTH-WHL-018',
@@ -918,7 +889,6 @@
             tags: ['wheelchair', 'mobility', 'medical', 'accessibility', 'others']
         },
 
-        // 19. Electronics (MacBook Pro 16 M3 Max)
         {
             id: 'ELEC-02',
             sku: 'ELC-MAC-019',
@@ -954,7 +924,6 @@
             tags: ['macbook', 'apple', 'laptop', 'electronics', 'editing', 'm3max']
         },
 
-        // 20. Home Appliances (Samsung Double Door Smart Refrigerator)
         {
             id: 'APP-02',
             sku: 'APP-REF-020',
@@ -990,7 +959,6 @@
             tags: ['fridge', 'refrigerator', 'samsung', 'appliances', 'home', 'kitchen']
         },
 
-        // 21. Bikes, Scooters & Cycles (Ather 450X Gen 3)
         {
             id: 'BIKE-02',
             sku: 'BIK-ATH-021',
@@ -1026,7 +994,6 @@
             tags: ['ather', 'electric scooter', 'bike', 'scooter', 'ev', 'ride']
         },
 
-        // 22. Travel Essentials (Delsey Paris 3-Piece Luggage Set)
         {
             id: 'TRV-02',
             sku: 'TRV-DEL-022',
@@ -1062,7 +1029,6 @@
             tags: ['luggage', 'suitcase', 'travel', 'bags', 'trolley', 'delsey']
         },
 
-        // 23. Musical Instruments (Fender Stratocaster)
         {
             id: 'MUS-02',
             sku: 'MUS-FEN-023',
@@ -1098,7 +1064,6 @@
             tags: ['guitar', 'fender', 'electric guitar', 'music', 'instruments', 'band']
         },
 
-        // 24. Occasion-Based Clothing (Groom Sherwani Set)
         {
             id: 'CLTH-02',
             sku: 'CLT-SHR-024',
@@ -1135,9 +1100,6 @@
         }
     ];
 
-    // =========================================================================
-    // 4. TIERED DURATION DISCOUNT ENGINE
-    // =========================================================================
     const DURATION_TIERS = [
         { minDays: 14, discountPercent: 25, label: 'Extended Lease (25% Off)' },
         { minDays: 7, discountPercent: 18, label: 'Weekly Saver (18% Off)' },

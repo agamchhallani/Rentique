@@ -43,7 +43,6 @@ SECRET_PATTERNS = [
     ("Private Key Header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
 ]
 
-
 def audit_secrets() -> tuple[bool, list[str]]:
     findings: list[str] = []
     for file_path in ROOT_DIR.rglob("*"):
@@ -64,7 +63,6 @@ def audit_secrets() -> tuple[bool, list[str]]:
             if pattern.search(text):
                 findings.append(f"{label} detected in {file_path.relative_to(ROOT_DIR)}")
     return (len(findings) == 0, findings)
-
 
 def audit_terms_parity() -> tuple[bool, list[str]]:
     issues: list[str] = []
@@ -92,7 +90,6 @@ def audit_terms_parity() -> tuple[bool, list[str]]:
                 if f'id="sec-{num}"' not in text:
                     issues.append(f"{rel_path}: missing section id='sec-{num}'")
     return (len(issues) == 0, issues)
-
 
 def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
     issues: list[str] = []
@@ -131,7 +128,6 @@ def audit_sitemap_and_scripts() -> tuple[bool, list[str]]:
                     issues.append(f"{nested_name}:{idx} uses relative URL '{match.group(2)}' on nested route")
     return (len(issues) == 0, issues)
 
-
 def audit_python_syntax() -> tuple[bool, list[str]]:
     issues: list[str] = []
     for py_file in ROOT_DIR.rglob("*.py"):
@@ -142,7 +138,6 @@ def audit_python_syntax() -> tuple[bool, list[str]]:
         except py_compile.PyCompileError as exc:
             issues.append(f"{py_file.relative_to(ROOT_DIR)}: {exc}")
     return (len(issues) == 0, issues)
-
 
 def audit_catalog_parity() -> tuple[bool, list[str]]:
     issues: list[str] = []
@@ -194,7 +189,6 @@ def audit_catalog_parity() -> tuple[bool, list[str]]:
         issues.append("Missing backend/seed/seedData.js")
     return (len(issues) == 0, issues)
 
-
 def main() -> int:
     checks = [
         ("Secret-Hygiene Scan", audit_secrets),
@@ -216,7 +210,6 @@ def main() -> int:
 
     print("REPO_AUDIT_RESULT:", "ALL_PASSED" if all_ok else "FAILED")
     return 0 if all_ok else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

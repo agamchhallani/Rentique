@@ -37,9 +37,6 @@ async function getMergedOrdersAndCatalog() {
   return { orders, products, totalUnits, unitsWithCustomer };
 }
 
-/**
- * Aggregate executive KPI metrics for dashboard & analytics
- */
 async function getReports(req, res, next) {
   try {
     const { orders, products, totalUnits, unitsWithCustomer } = await getMergedOrdersAndCatalog();
@@ -59,7 +56,6 @@ async function getReports(req, res, next) {
       ? Math.min(100, Math.round((deployedOrReserved / totalUnits) * 100))
       : 0;
 
-    // Top Rented Products
     const productRentCounts = {};
     const productRevenue = {};
     orders.forEach(o => {
@@ -133,9 +129,6 @@ async function getAdminStats(req, res, next) {
   }
 }
 
-/**
- * Stream Executive Summary PDF Report
- */
 async function exportPdf(req, res, next) {
   try {
     const { orders, products } = await getMergedOrdersAndCatalog();
@@ -158,9 +151,6 @@ async function exportPdf(req, res, next) {
   }
 }
 
-/**
- * Stream Excel (.xlsx) Financial & Operations Ledger
- */
 async function exportXlsx(req, res, next) {
   try {
     const { orders, products } = await getMergedOrdersAndCatalog();
@@ -175,9 +165,6 @@ async function exportXlsx(req, res, next) {
   }
 }
 
-/**
- * Stream Tabular CSV Operations Data
- */
 async function exportCsv(req, res, next) {
   try {
     const { orders } = await getMergedOrdersAndCatalog();

@@ -10,14 +10,12 @@ MODEL_FILE = "image_classifier.pt"
 IMG_SIZE = 224
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
-
 def _torch():
     try:
         import torch, torchvision  # noqa
         return torch, torchvision
     except ImportError as e:
         raise RuntimeError("torch/torchvision not installed. See requirements.txt") from e
-
 
 def build_model(n_classes: int, pretrained: bool):
     torch, tv = _torch()
@@ -26,14 +24,12 @@ def build_model(n_classes: int, pretrained: bool):
     m.classifier[-1] = torch.nn.Linear(m.classifier[-1].in_features, n_classes)
     return m
 
-
 def transforms(train: bool):
     _, tv = _torch(); T = tv.transforms
     if train:
         return T.Compose([T.RandomResizedCrop(IMG_SIZE, scale=(0.6, 1.0)), T.RandomHorizontalFlip(),
                           T.ColorJitter(0.2, 0.2, 0.2), T.ToTensor(), T.Normalize(MEAN, STD)])
     return T.Compose([T.Resize(256), T.CenterCrop(IMG_SIZE), T.ToTensor(), T.Normalize(MEAN, STD)])
-
 
 class ImageCategorizer:
     def __init__(self, models_dir, review_below=0.5, review_margin=0.15):

@@ -30,7 +30,6 @@
         }
         body.dark-theme .admin-nav-badge { color: var(--gold-400); }
 
-        /* Summary Stat Cards Grid */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -125,7 +124,6 @@
             color: var(--gold-700);
         }
 
-        /* Filter Controls Panel */
         .toolbar-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -202,7 +200,6 @@
             cursor: pointer;
         }
 
-        /* Charts 2-Column Grid */
         .charts-grid-2 {
             display: grid;
             grid-template-columns: 2fr 1fr;
@@ -257,7 +254,6 @@
             width: 100%;
         }
 
-        /* Tables & Lists */
         .table-responsive {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -347,7 +343,6 @@
             background: var(--bg-muted);
         }
 
-        /* Status & Badges */
         .badge-pill {
             display: inline-flex;
             align-items: center;
@@ -379,7 +374,6 @@
             border: 1px solid var(--border-color);
         }
 
-        /* Operations Hub Cards */
         .ops-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -433,7 +427,6 @@
         }
         body.dark-theme .ops-card-link { color: var(--gold-400); }
 
-        /* Utilization Progress Bar */
         .util-bar-bg {
             background: var(--bg-muted);
             height: 8px;
@@ -450,7 +443,6 @@
             transition: width 0.4s ease;
         }
 
-        /* Export Modal Backdrop */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -517,7 +509,6 @@
             background: rgba(212, 175, 55, 0.05);
         }
 
-        /* Printable Executive Report Styler */
         @media print {
             .navbar, .toolbar-panel, .btn, .modal-backdrop {
                 display: none !important;

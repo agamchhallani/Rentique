@@ -8,7 +8,6 @@ const youpiWebhookSecret = (process.env.YOUPI_WEBHOOK_SECRET || process.env.JWT_
 const youpiUpiId = (process.env.YOUPI_UPI_ID || 'rentique.luxe@okaxis').trim();
 const youpiMerchantName = (process.env.YOUPI_MERCHANT_NAME || 'Rentique Luxe').trim();
 
-// In-memory single-slot YouPI session registry (mirrors YouPI-PG session + observer state)
 const youpiSessions = new Map();
 
 function isExternalServerConfigured() {
@@ -84,10 +83,6 @@ function _safeSvgMarkup(rawSvg) {
   return rawSvg.trim().startsWith('<svg') ? rawSvg : null;
 }
 
-/**
- * Create a YouPI-PG UPI payment session (external YouPI server if configured,
- * otherwise Sovereign Direct UPI + dynamic SVG QR engine, including ₹0 demo mode).
- */
 async function createYoupiSession({ amount = 0, quotationNumber, customerEmail = '', userId = null, paymentOption, isDemo = false }) {
   const sessionId = `ypi_${crypto.randomBytes(6).toString('hex')}`;
   const transactionRef = `YPI${Date.now().toString().slice(-8)}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
@@ -103,7 +98,6 @@ async function createYoupiSession({ amount = 0, quotationNumber, customerEmail =
   const demoSession = Boolean(isDemo && cleanAmount === 0) || cleanAmount === 0;
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
-  // Attempt external YouPI-PG server session creation only for non-demo live charges
   if (!demoSession && isExternalServerConfigured()) {
     try {
       const resp = await fetch(`${youpiApiUrl}/api/v1/sessions`, {
@@ -243,4 +237,3 @@ module.exports = {
     hasExternalServer: isExternalServerConfigured()
   })
 };
-

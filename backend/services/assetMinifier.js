@@ -1,10 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 
-/**
- * Minifies CSS safely by stripping comments and unnecessary whitespace
- * while preserving quoted URLs/strings and calc() spacing.
- */
 function minifyCss(css) {
   let out = '';
   let i = 0;
@@ -14,7 +10,6 @@ function minifyCss(css) {
     const ch = css[i];
     const next = css[i + 1];
 
-    // Preserve single/double quoted strings verbatim
     if (ch === '"' || ch === "'") {
       const quote = ch;
       out += ch;
@@ -33,7 +28,6 @@ function minifyCss(css) {
       continue;
     }
 
-    // Strip /* ... */ comments
     if (ch === '/' && next === '*') {
       i += 2;
       while (i < len && !(css[i] === '*' && css[i + 1] === '/')) i++;
@@ -41,7 +35,6 @@ function minifyCss(css) {
       continue;
     }
 
-    // Collapse whitespace runs to a single space
     if (/\s/.test(ch)) {
       while (i < len && /\s/.test(css[i])) i++;
       out += ' ';
@@ -62,10 +55,6 @@ const REGEX_PREV_KEYWORDS = new Set([
   'return', 'typeof', 'void', 'delete', 'throw', 'case', 'in', 'of', 'instanceof', 'await', 'yield', 'new', 'else', 'do'
 ]);
 
-/**
- * Tokenizer-based JS comment & whitespace minifier.
- * Preserves strings, template literals, and regex literals verbatim while validating syntax.
- */
 function minifyJs(code) {
   const len = code.length;
   let out = '';
@@ -174,14 +163,12 @@ function minifyJs(code) {
       continue;
     }
 
-    // Line comment
     if (ch === '/' && next === '/') {
       i += 2;
       while (i < len && code[i] !== '\n' && code[i] !== '\r') i++;
       continue;
     }
 
-    // Block comment
     if (ch === '/' && next === '*') {
       i += 2;
       while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i++;
@@ -189,7 +176,6 @@ function minifyJs(code) {
       continue;
     }
 
-    // Regex literal
     if (ch === '/' && canStartRegex()) {
       let buf = '/';
       let inClass = false;
@@ -218,10 +204,9 @@ function minifyJs(code) {
       continue;
     }
 
-    // Normalize whitespace: keep newlines (trimmed, no blank lines) for safe ASI, collapse spaces/tabs
     if (ch === '\r' || ch === '\n') {
       while (i < len && (code[i] === '\r' || code[i] === '\n' || code[i] === ' ' || code[i] === '\t')) i++;
-      // Strip trailing spaces before newline and skip leading newline at start of output
+
       out = out.replace(/[ \t]+$/, '');
       if (out.length > 0 && out[out.length - 1] !== '\n') {
         out += '\n';
@@ -236,7 +221,7 @@ function minifyJs(code) {
       const nextCh = code[i];
       if (!prevOut || prevOut === '\n') continue;
       if (nextCh && /[A-Za-z0-9_$\]})+\-]/.test(prevOut) && /[A-Za-z0-9_$[{(\/\+\-]/.test(nextCh)) {
-        // Keep space between identifiers, keywords, or ambiguous + + / - -
+
         const needSpace =
           (/[A-Za-z0-9_$]/.test(prevOut) && /[A-Za-z0-9_$]/.test(nextCh)) ||
           (prevOut === '+' && nextCh === '+') ||

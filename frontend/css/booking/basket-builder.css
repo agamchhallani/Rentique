@@ -19,7 +19,6 @@
             }
         }
 
-        /* Preset Scenario Shelf */
         .preset-shelf {
             display: flex;
             gap: 8px;
@@ -52,7 +51,6 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* Form Card */
         .requirement-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -123,7 +121,6 @@
             border-color: var(--gold-500);
         }
 
-        /* Basket Output Panel */
         .basket-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -158,7 +155,6 @@
         }
         body.dark-theme .budget-alert.overrun { color: #f87171; }
 
-        /* Basket Item Card */
         .basket-item {
             display: flex;
             gap: 14px;

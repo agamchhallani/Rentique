@@ -161,7 +161,6 @@ async function seed() {
     process.exit(1);
   }
 
-  // Clear existing collections
   await Promise.all([
     User.deleteMany({}),
     Product.deleteMany({}),
@@ -175,7 +174,6 @@ async function seed() {
 
   logger.info('🧹 Purged existing collections.');
 
-  // 1. Seed System Settings
   await SystemSetting.create({
     notificationLeadTimeDays: 2,
     maintenanceBufferHours: 4,
@@ -183,7 +181,6 @@ async function seed() {
     activeCurrency: 'INR (₹)'
   });
 
-  // 2. Seed Users
   const adminUser = await User.create({
     email: 'admin@rentflow.io',
     phone: '+91 99000 11111',
@@ -218,13 +215,11 @@ async function seed() {
 
   logger.info('👥 Seeded test accounts: Admin, Staff, VIP Member (Alex), Corporate Client (Sarah).');
 
-  // 3. Seed Products and Physical Inventory Units
   const createdProducts = [];
   for (const prodData of SEED_PRODUCTS) {
     const product = await Product.create(prodData);
     createdProducts.push(product);
 
-    // Create serialized units
     const units = [];
     for (let u = 1; u <= product.stockCount; u++) {
       const unitCode = product.sku.split('-').slice(0, 2).join('-');
@@ -242,7 +237,6 @@ async function seed() {
 
   logger.info(`📦 Seeded ${createdProducts.length} luxury products with serialized units.`);
 
-  // 4. Seed Customer Segment Pricelists & Rules
   await Pricelist.insertMany([
     {
       name: 'Standard Retail Rate Sheet',
@@ -287,14 +281,12 @@ async function seed() {
     }
   ]);
 
-  // 5. Seed Pre-Configured Demo Orders in Diverse States
   const fx3 = createdProducts.find(p => p.sku === 'CAM-FX3-001');
   const yurt = createdProducts.find(p => p.sku === 'GLAMP-YURT-002');
   const bose = createdProducts.find(p => p.sku === 'SND-L1PRO-004');
 
   const now = new Date();
 
-  // Order 1: Reserved (Ready for Pickup Handover Demo)
   const ord1 = await Order.create({
     orderNumber: 'ORD-88201',
     userId: vipUser._id,
@@ -324,7 +316,6 @@ async function seed() {
 
   await InventoryUnit.updateOne({ unitId: 'CAM-FX3-U1' }, { status: 'RESERVED', currentOrderId: ord1._id });
 
-  // Order 2: With Customer (Due Tomorrow, for Return Reminder Demo)
   const ord2 = await Order.create({
     orderNumber: 'ORD-77102',
     userId: corpUser._id,
@@ -338,7 +329,7 @@ async function seed() {
     }],
     status: 'WITH_CUSTOMER',
     startDate: addDays(now, -3),
-    endDate: addDays(now, 1), // due in 24 hours!
+    endDate: addDays(now, 1),
     bufferEndDate: addHours(addDays(now, 1), 6),
     actualPickupDate: addDays(now, -3),
     pricing: {
@@ -354,7 +345,6 @@ async function seed() {
 
   await InventoryUnit.updateOne({ unitId: 'GLAMP-YURT-U1' }, { status: 'WITH_CUSTOMER', currentOrderId: ord2._id });
 
-  // Order 3: Overdue by 2 days (Showing compounding 15% late fee)
   const ord3 = await Order.create({
     orderNumber: 'ORD-66014',
     userId: vipUser._id,
@@ -368,7 +358,7 @@ async function seed() {
     }],
     status: 'OVERDUE',
     startDate: addDays(now, -5),
-    endDate: addDays(now, -2), // 2 days overdue
+    endDate: addDays(now, -2),
     bufferEndDate: addHours(addDays(now, -2), 3),
     actualPickupDate: addDays(now, -5),
     pricing: {
@@ -378,14 +368,13 @@ async function seed() {
       totalAmount: 15340,
       amountPaid: 15340,
       balanceDue: 0,
-      lateFeeAccrued: 1260 // 2 days * 15% * 4200
+      lateFeeAccrued: 1260
     },
     paymentOption: 'FULL_UPFRONT'
   });
 
   await InventoryUnit.updateOne({ unitId: 'SND-L1PRO-U1' }, { status: 'OVERDUE', currentOrderId: ord3._id });
 
-  // Order 4: Completed Past Order (For instant analytics)
   await Order.create({
     orderNumber: 'ORD-55099',
     userId: corpUser._id,

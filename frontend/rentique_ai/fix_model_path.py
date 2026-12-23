@@ -26,6 +26,5 @@ def main() -> int:
     print("Expected model exists:", target.exists())
     return 0 if target.exists() else 1
 
-
 if __name__ == "__main__":
     raise SystemExit(main())

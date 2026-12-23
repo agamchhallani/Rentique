@@ -1,6 +1,3 @@
-/**
- * Owner Pricelists Module: Pricelist & Discount Rule CRUD Modals
- */
 function openCreatePricelistModal() {
     document.getElementById('modal-pl-title').innerText = 'Create New Pricelist';
     document.getElementById('pl-edit-id').value = '';

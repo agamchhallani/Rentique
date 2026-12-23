@@ -113,18 +113,15 @@ SYNONYM_BOOSTS = {
     ],
 }
 
-
 def tokenize(text: str) -> list[str]:
     words = re.findall(r"[a-z0-9]+", (text or "").lower())
     return [w for w in words if len(w) > 1 and w not in STOPWORDS]
-
 
 def char_trigrams(text: str) -> list[str]:
     clean = re.sub(r"\s+", " ", (text or "").lower()).strip()
     if len(clean) < 3:
         return [clean] if clean else []
     return [clean[i : i + 3] for i in range(len(clean) - 2)]
-
 
 def _safe_int(val, default: int) -> int:
     if isinstance(val, bool):
@@ -134,7 +131,6 @@ def _safe_int(val, default: int) -> int:
         return int(f) if math.isfinite(f) else default
     except (TypeError, ValueError, OverflowError):
         return default
-
 
 def load_training_corpus() -> tuple[dict[str, list[str]], dict[str, list[tuple[int, int]]], list[str]]:
     cat_docs: dict[str, list[str]] = defaultdict(list)
@@ -179,7 +175,6 @@ def load_training_corpus() -> tuple[dict[str, list[str]], dict[str, list[tuple[i
 
     return cat_docs, cat_prices, list(cat_docs.keys())
 
-
 def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
     cat_docs, cat_prices, categories = load_training_corpus()
     query_text = f"{title} {title} {description}".strip()
@@ -213,12 +208,10 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
         dot = sum(q_vec[t] * c_vec.get(t, 0.0) for t in q_vec)
         cosine = dot / (q_norm * c_norm)
 
-        # Direct synonym hit boost so strong keywords win decisively
         syn_set = set(SYNONYM_BOOSTS.get(cname, []))
         direct_hits = sum(1 for t in set(q_tokens) if t in syn_set)
         cat_name_hits = sum(1 for t in set(q_tokens) if t in tokenize(cname))
 
-        # Subtle character trigram fallback overlap
         c_gram_set = set(char_trigrams(" ".join(doc_toks[:80])))
         gram_overlap = len(q_gram_set & c_gram_set) / max(1, len(q_gram_set))
 
@@ -228,7 +221,6 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
     scores.sort(key=lambda pair: -pair[1])
     top_n = max(1, min(int(top_k or 3), len(scores)))
 
-    # Softmax calibration into user-friendly confidence scores [0..1]
     max_s = scores[0][1] if scores else 0.0
     exps = [(c, math.exp(min(6.0, (s - max_s) * 2.4))) for c, s in scores]
     exp_sum = sum(v for _, v in exps) or 1.0
@@ -236,13 +228,11 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
 
     best_cat, best_score = probs[0]
     second_score = probs[1][1] if len(probs) > 1 else 0.0
-    # Boost display confidence nicely when direct keywords match strongly
     if max_s >= 0.45 and best_score < 0.85:
         best_score = round(min(0.96, 0.72 + min(0.24, max_s * 0.25)), 2)
 
     manual_review = (best_score - second_score) < 0.08 or max_s < 0.08
 
-    # Estimate daily rate & deposit from category median + keyword price tier
     price_pairs = cat_prices.get(best_cat) or [(1500, 3000)]
     sorted_rates = sorted(r for r, _ in price_pairs)
     sorted_deps = sorted(d for _, d in price_pairs)
@@ -271,7 +261,6 @@ def predict_listing(title: str, description: str = "", top_k: int = 3) -> dict:
         "engine": "python_tfidf_predictor",
     }
 
-
 def main() -> None:
     raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
     try:
@@ -292,7 +281,6 @@ def main() -> None:
 
     res = predict_listing(title=title, description=description, top_k=top_k)
     sys.stdout.write(json.dumps(res, ensure_ascii=False))
-
 
 if __name__ == "__main__":
     main()

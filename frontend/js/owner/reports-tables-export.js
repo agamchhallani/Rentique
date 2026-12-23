@@ -1,6 +1,3 @@
-/**
- * Owner Reports Module: Top Products, Client Ranking, Escrow Summary & Report Exports
- */
 function renderMostRentedTable(list) {
     const tbody = document.getElementById('most-rented-table-body');
     if (!tbody) return;

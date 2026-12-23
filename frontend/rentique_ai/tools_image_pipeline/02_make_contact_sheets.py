@@ -20,7 +20,6 @@ import common
 Image.MAX_IMAGE_PIXELS = None
 THUMB = 256
 
-
 def load_font(size):
     for name in ("arial.ttf", "segoeui.ttf", "DejaVuSans.ttf"):
         try:
@@ -28,7 +27,6 @@ def load_font(size):
         except OSError:
             continue
     return ImageFont.load_default()
-
 
 def make_thumb(src, dst):
     with Image.open(src) as im:
@@ -47,7 +45,6 @@ def make_thumb(src, dst):
         im.thumbnail((THUMB, THUMB))
         im.save(dst, "JPEG", quality=85)
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common.add_common_args(ap)
@@ -64,7 +61,6 @@ def main():
     paths.thumbs.mkdir(parents=True, exist_ok=True)
     paths.sheets.mkdir(parents=True, exist_ok=True)
 
-    # one representative per exact-duplicate group
     seen, reps, group_size = set(), [], {}
     for r in manifest:
         if r["scan_status"] != "ok":
@@ -139,7 +135,6 @@ def main():
     print(f"Open in browser: {paths.sheets / 'index.html'}")
     if failed:
         print(f"WARNING: {failed} thumbnails failed (see messages above).")
-
 
 if __name__ == "__main__":
     main()

@@ -1,5 +1,3 @@
-// Engine & bundling logic live in /js/basket-builder/basket-engine.js
-
 document.addEventListener('DOMContentLoaded', () => {
             const presetShelf = document.getElementById('preset-shelf');
             const reqInput = document.getElementById('requirement-input');
@@ -16,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let currentBasket = null;
 
-            // 1. Populate Presets
             RentFlowBasketBuilder.presets.forEach((p, idx) => {
                 const btn = document.createElement('button');
                 btn.className = `preset-chip ${idx === 0 ? 'active' : ''}`;
@@ -32,7 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 presetShelf.appendChild(btn);
             });
 
-            // 2. Populate Manual Add Dropdown with Catalog Items
             RentFlowCatalog.rawProducts.forEach(prod => {
                 const opt = document.createElement('option');
                 opt.value = prod.id;
@@ -40,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 manualSelect.appendChild(opt);
             });
 
-            // 3. Generation Trigger
             btnGenerate.addEventListener('click', runGeneration);
 
             function runGeneration() {
@@ -52,11 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBasket();
             }
 
-            // 4. Render Basket View
             function renderBasket() {
                 if (!currentBasket) return;
 
-                // Duration Discount Badge
                 const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 const safeImg = (u) => {
                     const fb = 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg';
@@ -69,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </span>
                 `;
 
-                // Budget Alert Banner
                 if (currentBasket.isOverBudget) {
                     budgetBanner.className = 'budget-alert overrun';
                     budgetBanner.innerHTML = `
@@ -90,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }
 
-                // Render Items
                 itemsList.innerHTML = currentBasket.items.map((item, idx) => `
                     <div class="basket-item">
                         <img src="${safeImg(item.imageUrl)}" alt="${esc(item.name)}" loading="lazy" class="basket-item-img" onerror="this.src='https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'">
@@ -116,7 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 `).join('');
 
-                // Summary Numbers
                 document.getElementById('summary-base').innerText = `₹${(currentBasket.rentalOnlyCost + (currentBasket.items.reduce((acc, i) => acc + i.itemDiscount, 0))).toLocaleString()}`;
                 document.getElementById('summary-discount-label').innerText = `${currentBasket.discountTier.discountPercent}% Off`;
                 document.getElementById('summary-discount').innerText = `-₹${currentBasket.items.reduce((acc, i) => acc + i.itemDiscount, 0).toLocaleString()}`;
@@ -125,7 +115,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('summary-grand-total').innerText = `₹${currentBasket.estimatedTotal.toLocaleString()}`;
             }
 
-            // Item Modifications
             window.changeItemQty = (idx, delta) => {
                 if (!currentBasket || !currentBasket.items[idx]) return;
                 currentBasket.items[idx].quantity = Math.max(1, currentBasket.items[idx].quantity + delta);
@@ -140,7 +129,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBasket();
             };
 
-            // Manual Add from Dropdown
             btnManualAdd.addEventListener('click', () => {
                 const prodId = manualSelect.value;
                 const prod = RentFlowCatalog.rawProducts.find(p => p.id === prodId);
@@ -166,7 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBasket();
             });
 
-            // Duration change updates calculation
             durationInput.addEventListener('change', () => {
                 if (!currentBasket) return;
                 const days = Math.max(1, Number(durationInput.value) || 1);
@@ -174,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBasket();
             });
 
-            // Budget change updates alert
             budgetInput.addEventListener('change', () => {
                 if (!currentBasket) return;
                 const budget = Number(budgetInput.value) || 15000;
@@ -182,7 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderBasket();
             });
 
-            // Add all items to cart
             btnAddToCart.addEventListener('click', () => {
                 if (!currentBasket || currentBasket.items.length === 0) return alert('Your basket is empty.');
                 currentBasket.items.forEach(item => {
@@ -193,7 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('cart-count').innerText = cart.length;
             });
 
-            // Proceed to Checkout (Save quotation + enforce login guard)
             btnCheckoutNow.addEventListener('click', () => {
                 if (!currentBasket || currentBasket.items.length === 0) return alert('Your basket is empty.');
                 currentBasket.items.forEach(item => {
@@ -248,7 +232,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.location.href = checkoutUrl;
             });
 
-            // Initialize default state
             reqInput.value = RentFlowBasketBuilder.presets[0].prompt;
             budgetInput.value = RentFlowBasketBuilder.presets[0].budget;
             durationInput.value = RentFlowBasketBuilder.presets[0].durationDays;

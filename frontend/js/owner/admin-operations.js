@@ -13,7 +13,6 @@ let operationsState = {
             await fetchOperationsData();
         });
 
-        // Fetch Operations Data
         async function fetchOperationsData() {
             try {
                 const res = await fetch('/api/admin/operations');
@@ -39,7 +38,6 @@ let operationsState = {
             }
         }
 
-        // Render Summary Stats
         function renderSummaryMetrics(s) {
             document.getElementById('stat-pickups-today').innerText = s.pickupsToday || 0;
             document.getElementById('stat-returns-today').innerText = s.returnsToday || 0;
@@ -48,9 +46,6 @@ let operationsState = {
             document.getElementById('stat-pending-inspection').innerText = s.pendingInspection || 0;
         }
 
-        // ==============================================================
-        // KANBAN BOARD RENDERER
-        // ==============================================================
         function renderKanbanBoard() {
             const stages = [
                 { key: 'RESERVED', listId: 'list-stage-reserved', countId: 'count-stage-reserved' },
@@ -88,13 +83,12 @@ let operationsState = {
                 o.operationalStage === 'RETURN_DUE' ? 'badge-due' :
                 o.operationalStage === 'RETURNED' ? 'badge-returned' : 'badge-overdue';
 
-            const invoiceBadge = o.invoiceStatus === 'PAID_FULL' 
+            const invoiceBadge = o.invoiceStatus === 'PAID_FULL'
                 ? '<span style="color: #10b981; font-weight: 700; font-size: 0.72rem;">● Paid Full</span>'
                 : o.invoiceStatus === 'LATE_FEE_ACCRUING'
                 ? '<span style="color: #ef4444; font-weight: 700; font-size: 0.72rem;">⚠️ Late Fee Due</span>'
                 : '<span style="color: var(--gold-700); font-weight: 700; font-size: 0.72rem;">● Partial Deposit</span>';
 
-            // Context-sensitive actions
             let actionButtons = '';
             if (o.operationalStage === 'RESERVED' || o.operationalStage === 'PICKUP_SCHEDULED') {
                 actionButtons = `
@@ -163,9 +157,6 @@ let operationsState = {
                 </div>
             `;
         }
-
-        // Table, filters, overdue/reminders/maintenance alerts, and modal handlers live in:
-        // /js/owner/operations-table.js, /js/owner/operations-alerts.js, /js/owner/operations-modals.js
 
         if (typeof window !== 'undefined' && window.RentiqueOwnerSync) {
             window.RentiqueOwnerSync.onOrderUpdate(async function () {

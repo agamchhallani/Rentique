@@ -2,11 +2,6 @@ const fs = require('fs');
 const path = require('path');
 const { SEED_PRODUCTS } = require('../seed/seedData');
 
-/**
- * Shared live in-memory order & inventory state store.
- * Ensures purchases immediately reflect in Owner Portal, Operations Kanban,
- * Inventory Gantt Calendar, Reports, and Customer Rentals even without MongoDB.
- */
 const liveOrders = [];
 const unitStatusOverrides = new Map();
 const unitMaintenanceOverrides = new Map();

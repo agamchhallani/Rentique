@@ -2,17 +2,12 @@ const InventoryUnit = require('../models/InventoryUnit');
 const Order = require('../models/Order');
 const logger = require('../utils/logger');
 
-/**
- * Buffer Auto-Release Job
- * Releases units from MAINTENANCE turnaround buffer once the buffer window has expired
- */
 async function runBufferReleaseJob() {
   if (!InventoryUnit.db || InventoryUnit.db.readyState !== 1) return;
 
   try {
     const now = new Date();
 
-    // Find units currently locked in MAINTENANCE
     const maintenanceUnits = await InventoryUnit.find({ status: 'MAINTENANCE' }).populate('currentOrderId');
 
     for (const unit of maintenanceUnits) {
@@ -23,7 +18,7 @@ async function runBufferReleaseJob() {
           shouldRelease = true;
         }
       } else {
-        // If no linked order or older than 4 hours from last update
+
         const updatedTime = new Date(unit.updatedAt).getTime();
         if (now.getTime() - updatedTime >= 4 * 60 * 60 * 1000) {
           shouldRelease = true;

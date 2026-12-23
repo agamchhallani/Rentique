@@ -4,16 +4,12 @@ const { calculateLateFee } = require('../utils/dateUtils');
 const { sendOverdueAlert } = require('../services/notificationService');
 const logger = require('../utils/logger');
 
-/**
- * Hourly Overdue Detection & Late Fee Accrual Job
- */
 async function runOverdueFeeJob() {
   if (!Order.db || Order.db.readyState !== 1) return;
 
   try {
     const now = new Date();
 
-    // Find orders past their end date that are not returned
     const overdueOrders = await Order.find({
       status: { $in: ['WITH_CUSTOMER', 'OVERDUE'] },
       endDate: { $lt: now }
@@ -29,7 +25,6 @@ async function runOverdueFeeJob() {
         order.pricing.lateFeeAccrued = lateFee;
         await order.save();
 
-        // Update units to OVERDUE
         const unitIds = order.items.map(i => i.unitId);
         await InventoryUnit.updateMany(
           { unitId: { $in: unitIds } },

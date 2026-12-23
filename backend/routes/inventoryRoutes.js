@@ -11,4 +11,3 @@ router.get('/units', productController.getAdminUnits);
 router.put('/units/:unitId/status', productController.updateUnitStatus);
 
 module.exports = router;
-

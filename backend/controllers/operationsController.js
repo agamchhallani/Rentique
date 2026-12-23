@@ -53,9 +53,6 @@ function normalizeOperationOrder(rawOrder, now) {
   };
 }
 
-/**
- * Get Operations Hub data: Kanban columns, overdue orders, and alerts
- */
 async function getOperationsHub(req, res, next) {
   try {
     let dbOrders = [];
@@ -76,7 +73,6 @@ async function getOperationsHub(req, res, next) {
 
     const orders = mergedRaw.map(o => normalizeOperationOrder(o, now));
 
-    // Dynamically categorize into 6 Kanban stages
     const kanban = {
       reserved: [],
       pickupScheduled: [],
@@ -119,9 +115,6 @@ async function getOperationsHub(req, res, next) {
   }
 }
 
-/**
- * 1-Click Depot Pickup Dispatch
- */
 async function confirmPickup(req, res, next) {
   try {
     const { id } = req.params;
@@ -148,14 +141,13 @@ async function confirmPickup(req, res, next) {
 
     order.status = 'WITH_CUSTOMER';
     order.actualPickupDate = new Date();
-    // If there was a balance due at pickup, mark collected
+
     if (order.pricing.balanceDue > 0) {
       order.pricing.amountPaid += order.pricing.balanceDue;
       order.pricing.balanceDue = 0;
     }
     await order.save();
 
-    // Update physical units to WITH_CUSTOMER
     const unitIds = order.items.map(i => i.unitId);
     await InventoryUnit.updateMany(
       { unitId: { $in: unitIds } },
@@ -174,9 +166,6 @@ async function confirmPickup(req, res, next) {
   }
 }
 
-/**
- * Process Return: Condition grading, late fee calculation, escrow deposit balance, and maintenance buffer lock
- */
 async function processReturn(req, res, next) {
   try {
     const { id } = req.params;
@@ -222,10 +211,8 @@ async function processReturn(req, res, next) {
     const primaryItem = order.items?.[0];
     const dailyRate = primaryItem?.productId?.dailyRate || 1000;
 
-    // Calculate late fee if overdue
     const lateFee = calculateLateFee(order.endDate, actualReturnDate, dailyRate, 15);
 
-    // Calculate escrow settlement
     const originalDeposit = order.pricing.securityDeposit || 0;
     const totalDeductions = Number(damageFee) + Number(lateFee);
     const depositRefunded = Math.max(0, originalDeposit - totalDeductions);
@@ -245,7 +232,6 @@ async function processReturn(req, res, next) {
 
     await order.save();
 
-    // Transition units to MAINTENANCE (Turnaround buffer window)
     const unitIds = order.items.map(i => i.unitId);
     await InventoryUnit.updateMany(
       { unitId: { $in: unitIds } },
@@ -276,9 +262,6 @@ async function processReturn(req, res, next) {
   }
 }
 
-/**
- * Complete maintenance turnaround and release unit to AVAILABLE
- */
 async function completeTurnaround(req, res, next) {
   try {
     const { unitId } = req.params;
@@ -320,9 +303,6 @@ function quickDispatchSeedProduct(id) {
   return (SEED_PRODUCTS || []).find((p, idx) => String(p.id || idx + 1) === String(id)) || (SEED_PRODUCTS && SEED_PRODUCTS[0]) || null;
 }
 
-/**
- * Quick walk-in dispatch from Operations Hub modal
- */
 async function quickDispatch(req, res, next) {
   try {
     const { customerName, customerPhone, customerEmail, productId, durationDays } = req.body || {};

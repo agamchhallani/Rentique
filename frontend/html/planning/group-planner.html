@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/css/planning/group-planner.css">
 </head>
 <body>
-    <!-- Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -57,7 +57,6 @@
         </div>
     </nav>
 
-    <!-- Header Section -->
     <main class="content-section" style="padding: 3rem 6% 6rem; max-width: 1160px; margin: 0 auto; min-height: 85vh;">
         <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
             <span class="section-tag">Collaborative Booking</span>
@@ -67,7 +66,6 @@
             </p>
         </div>
 
-        <!-- Plan Header & Controls -->
         <div class="bento-card" style="padding: 24px; margin-bottom: 2rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
                 <div>
@@ -100,7 +98,6 @@
             </div>
         </div>
 
-        <!-- Suggest a Product Bar -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px;">
             <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; margin: 0;">
                 Candidate Rental Equipment
@@ -108,7 +105,7 @@
             <div style="display: flex; gap: 8px;">
                 <select id="quick-add-product" style="padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-main); font-size: 0.88rem;">
                     <option value="">-- Choose item from catalog to suggest --</option>
-                    <!-- Populated by JS -->
+
                 </select>
                 <button type="button" class="btn btn-secondary" onclick="window.handleSuggestItem()">
                     + Suggest Item
@@ -116,13 +113,11 @@
             </div>
         </div>
 
-        <!-- Suggestions List -->
         <div id="suggestions-list">
-            <!-- Populated by JS -->
+
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -174,8 +169,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Scripts -->
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

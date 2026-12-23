@@ -1,6 +1,3 @@
-/**
- * Rentique Catalog Persistence Module (Cart, Wishlist, Reminders, Checklists, Group Plans, Demand Radar)
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define([], factory);
@@ -12,9 +9,6 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    // =========================================================================
-    // 6. UNIFIED CART & LOCAL STORAGE PERSISTENCE
-    // =========================================================================
     const CART_STORAGE_KEY = 'rentique_unified_cart';
 
     function getCart() {
@@ -87,9 +81,6 @@
         saveCart([]);
     }
 
-    // =========================================================================
-    // 7. WISHLIST MANAGEMENT
-    // =========================================================================
     const WISHLIST_KEY = 'rentique_wishlist';
 
     function getWishlist() {
@@ -119,9 +110,6 @@
         return getWishlist().includes(String(productId));
     }
 
-    // =========================================================================
-    // 8. OCCASION REMINDERS & PLANNER
-    // =========================================================================
     const REMINDERS_KEY = 'rentique_reminders';
 
     function getReminders() {
@@ -186,9 +174,6 @@
         return list;
     }
 
-    // =========================================================================
-    // 9. EVENT CHECKLIST ENGINE
-    // =========================================================================
     const CHECKLISTS_KEY = 'rentique_checklists';
 
     function getChecklistTemplate(occasionId) {
@@ -223,9 +208,6 @@
         }
     }
 
-    // =========================================================================
-    // 10. GROUP RENTAL PLANNER
-    // =========================================================================
     const GROUP_PLANS_KEY = 'rentique_group_plans';
 
     function getGroupPlans() {
@@ -295,9 +277,6 @@
         return null;
     }
 
-    // =========================================================================
-    // 11. AI DEMAND RADAR (Unmet Demand Capture)
-    // =========================================================================
     const DEMAND_REQUESTS_KEY = 'rentique_demand_requests';
 
     function getDemandRequests() {

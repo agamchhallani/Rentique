@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/css/planning/reminders.css">
 </head>
 <body>
-    <!-- Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -45,7 +45,6 @@
         </div>
     </nav>
 
-    <!-- Header Section -->
     <main class="content-section" style="padding: 3rem 6% 6rem; max-width: 1100px; margin: 0 auto; min-height: 85vh;">
         <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
             <span class="section-tag">Proactive Planning</span>
@@ -55,7 +54,6 @@
             </p>
         </div>
 
-        <!-- Create New Reminder Box -->
         <div class="bento-card" style="margin-bottom: 3rem; padding: 28px;">
             <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">
                 + Schedule an Event Reminder
@@ -73,7 +71,7 @@
                             Event Type
                         </label>
                         <select id="rem-occasion-type" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-muted); color: var(--text-main); font-size: 0.9rem;">
-                            <!-- Populated by JS -->
+
                         </select>
                     </div>
                     <div>
@@ -123,7 +121,6 @@
             </form>
         </div>
 
-        <!-- Active Scheduled Reminders -->
         <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <h3 style="font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; margin: 0;">
@@ -133,12 +130,11 @@
             </div>
 
             <div id="reminders-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
-                <!-- Populated by JS -->
+
             </div>
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -190,8 +186,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Scripts -->
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

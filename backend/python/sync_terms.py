@@ -33,7 +33,6 @@ DEFAULT_DOCX_CANDIDATES = [
 
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
-
 def find_docx_path(explicit_path: str | None = None) -> Path:
     if explicit_path:
         p = Path(explicit_path)
@@ -47,7 +46,6 @@ def find_docx_path(explicit_path: str | None = None) -> Path:
         "Could not locate TechMinds_Rental_Platform_Terms_and_Conditions.docx. "
         "Pass --docx <path> explicitly."
     )
-
 
 def extract_paragraphs(docx_path: Path) -> list[str]:
     """Extract non-empty trimmed paragraphs cleanly from word/document.xml."""
@@ -65,7 +63,6 @@ def extract_paragraphs(docx_path: Path) -> list[str]:
         if joined:
             paragraphs.append(joined)
     return paragraphs
-
 
 def parse_terms_structure(paragraphs: list[str]) -> dict:
     """Parse title, subtitle, effective/updated dates, intro notes, and numbered sections."""
@@ -111,7 +108,6 @@ def parse_terms_structure(paragraphs: list[str]) -> dict:
 
     return {"meta": meta, "sections": sections, "rawParagraphs": paragraphs}
 
-
 def render_checkout_terms_box(paragraphs: list[str]) -> str:
     """Build the scrollable #digital-rental-terms-box HTML for checkout.html."""
     parts = [
@@ -154,7 +150,6 @@ def render_checkout_terms_box(paragraphs: list[str]) -> str:
 
     parts.append("                        </div>")
     return "\n".join(parts)
-
 
 def render_terms_page_main(parsed: dict) -> str:
     """Build the full .terms-header-card + .terms-content-card HTML for terms.html."""
@@ -225,7 +220,6 @@ def render_terms_page_main(parsed: dict) -> str:
     lines.append("        <!-- TECHMINDS_TERMS_MAIN_END -->")
     return "\n".join(lines)
 
-
 def sync_checkout_html(paragraphs: list[str]) -> bool:
     content = CHECKOUT_HTML.read_text(encoding="utf-8")
     start_marker = "                        <!-- Scrollable Contract Terms Box -->"
@@ -241,7 +235,6 @@ def sync_checkout_html(paragraphs: list[str]) -> bool:
     if changed:
         CHECKOUT_HTML.write_text(updated, encoding="utf-8")
     return changed
-
 
 def sync_terms_html(parsed: dict) -> bool:
     content = TERMS_HTML.read_text(encoding="utf-8")
@@ -259,7 +252,6 @@ def sync_terms_html(parsed: dict) -> bool:
         TERMS_HTML.write_text(updated, encoding="utf-8")
     return changed
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync TechMinds .docx Terms to checkout.html & terms.html")
     parser.add_argument("--docx", help="Optional path to TechMinds_Rental_Platform_Terms_and_Conditions.docx")
@@ -276,7 +268,6 @@ def main() -> None:
         f"SYNC_TERMS_OK | source={docx_path.name} | sections={len(parsed['sections'])} | "
         f"paragraphs={len(paragraphs)} | checkout_updated={changed_checkout} | terms_updated={changed_terms}"
     )
-
 
 if __name__ == "__main__":
     main()

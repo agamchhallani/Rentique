@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/css/owner/demand-radar.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -49,9 +49,8 @@
         </div>
     </nav>
 
-    <!-- Main Section -->
     <main class="radar-container">
-        <!-- Owner Authentication Guard -->
+
         <div id="radar-owner-guard" style="display: none; padding: 4.5rem 2rem; text-align: center; max-width: 600px; margin: 3rem auto; background: var(--bg-surface); border: 1.5px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
             <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(197, 161, 90, 0.15); border: 1.5px solid var(--gold-500); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.25rem auto;">
                 👑
@@ -91,7 +90,6 @@
             </div>
         </div>
 
-        <!-- Telemetry KPIs -->
         <div class="radar-kpi-grid">
             <div class="radar-kpi-card">
                 <span style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Quarterly Search Volume</span>
@@ -136,11 +134,10 @@
             </div>
 
             <div class="opportunity-grid" id="opp-grid">
-                <!-- Rendered by JS -->
+
             </div>
         </section>
 
-        <!-- Section 2: Category Demand vs Listings Breakdown -->
         <section id="radar-scarcity-hotspots" aria-label="Category Supply Scarcity and Metro Hotspots" style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: start; margin-bottom: 3rem;">
             <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; text-align: left;">
                 <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">
@@ -150,11 +147,10 @@
                     Compares weekly search intensity against available depot listings across primary rental categories.
                 </p>
                 <div id="category-gap-list">
-                    <!-- Populated by JS -->
+
                 </div>
             </div>
 
-            <!-- Regional Demand Hotspots -->
             <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; text-align: left;">
                 <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 6px;">
                     Geographic Demand Hotspots
@@ -172,20 +168,18 @@
                         </tr>
                     </thead>
                     <tbody id="regional-table-body">
-                        <!-- Populated by JS -->
+
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <!-- Methodology & Architecture Note -->
         <div style="padding: 16px 20px; background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 0.84rem; color: var(--text-muted); text-align: left;">
             ✦ <strong>Methodology & Architecture Note</strong>: This interface demonstrates how Rentique analyzes search query logs, abandoned cart events, and depot inventory units. In production, this view connects to real-time ClickHouse / PostgreSQL aggregation pipelines.
         </div>
-        </div><!-- End of radar-content-wrapper -->
+        </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -237,7 +231,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
 
     <script src="/js/core/common.js" defer></script>
     <script src="/js/owner/radar-telemetry.js" defer></script>

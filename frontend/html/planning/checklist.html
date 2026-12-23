@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/css/planning/checklist.css">
 </head>
 <body>
-    <!-- Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -57,7 +57,6 @@
         </div>
     </nav>
 
-    <!-- Content -->
     <main class="content-section" style="padding: 3rem 6% 6rem; max-width: 1240px; margin: 0 auto; min-height: 85vh;">
         <div class="section-header" style="text-align: center; margin-bottom: 2.5rem;">
             <span class="section-tag">Occasion Readiness</span>
@@ -67,7 +66,6 @@
             </p>
         </div>
 
-        <!-- Event Parameter Form -->
         <div class="checklist-form-card">
             <form id="checklist-param-form" class="checklist-form-grid" onsubmit="event.preventDefault(); window.generateChecklist();">
                 <div>
@@ -75,7 +73,7 @@
                         Celebration Occasion
                     </label>
                     <select id="event-occasion" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-muted); color: var(--text-main); font-size: 0.9rem;">
-                        <!-- Populated by JS -->
+
                     </select>
                 </div>
                 <div>
@@ -104,7 +102,6 @@
             </form>
         </div>
 
-        <!-- Checklist Progress Summary -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 1.5rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 16px 20px;">
             <div>
                 <strong id="checklist-title-display" style="font-family: var(--font-serif); font-size: 1.25rem;">Birthday Party Checklist</strong>
@@ -122,7 +119,6 @@
             </div>
         </div>
 
-        <!-- Checklist Table -->
         <div style="overflow-x: auto;">
             <table class="checklist-table">
                 <thead>
@@ -135,13 +131,12 @@
                     </tr>
                 </thead>
                 <tbody id="checklist-tbody">
-                    <!-- Populated by JS -->
+
                 </tbody>
             </table>
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -193,8 +188,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Scripts -->
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

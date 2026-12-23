@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const subcatSelect = document.getElementById('item-subcategory');
             const occasionsBox = document.getElementById('occasions-checklist');
 
-            // 1. Populate 16 Categories
             if (catalog.categories) {
                 catalog.categories.forEach(cat => {
                     const opt = document.createElement('option');
@@ -14,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // 2. Populate Occasions Checkboxes
             if (catalog.occasions) {
                 const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                 occasionsBox.innerHTML = catalog.occasions.map(occ => `
@@ -25,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 `).join('');
             }
 
-            // 3. Dynamic Subcategories
             window.updateSubcategories = () => {
                 const selectedCatId = catSelect.value;
                 const catObj = catalog.categories.find(c => c.id === selectedCatId);
@@ -41,7 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             window.updateSubcategories();
 
-            // --- 3b. AI Category Suggestion Engine (delegated to /js/owner/list-item-ai.js) ---
             const aiController = window.RentiqueListingAI ? window.RentiqueListingAI.createAiController({
                 catalog: catalog,
                 catSelect: catSelect,
@@ -56,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
             window.applySuggestedCategory = aiController ? aiController.applySuggestedCategory : function () {};
             window.suggestCategoryWithAI = aiController ? aiController.suggestCategoryWithAI : function () {};
 
-            // 4. Submit Listing Handler
             window.handleSubmitListing = async () => {
                 const name = document.getElementById('item-name').value.trim();
                 const categoryId = catSelect.value;
@@ -97,7 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     owner: localStorage.getItem('rentique_user') || 'Partner Owner'
                 };
 
-                // Persist listing on backend & add to client catalog
                 try {
                     await fetch('/api/admin/products', {
                         method: 'POST',
@@ -119,12 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     catalog.products.unshift(newListing);
                 }
 
-                // Add notification
                 if (catalog.addNotification) {
                     catalog.addNotification(`Listing created: "${name}" is now live in ${location}.`);
                 }
 
-                // Also notify Demand Radar match
                 alert(`Success! Listing "${name}" has been published to Rentique across ${checkedOccasions.length} occasion collections!`);
                 window.location.href = 'products.html';
             };

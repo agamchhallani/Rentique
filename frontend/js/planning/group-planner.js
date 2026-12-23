@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const listEl = document.getElementById('suggestions-list');
             const costEl = document.getElementById('total-suggested-cost');
 
-            // Populate select with catalog products
             if (catalog.products) {
                 catalog.products.forEach(p => {
                     const opt = document.createElement('option');
@@ -14,14 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // LocalStorage persistence for Group Plan
             function getPlan() {
                 try {
                     const saved = localStorage.getItem('rentique_group_plan');
                     if (saved) return JSON.parse(saved);
                 } catch(e) {}
-                
-                // Default plan
+
                 return {
                     id: 'grp-plan-101',
                     title: 'College Farewell Gala 2026',

@@ -12,9 +12,6 @@ function _escHtml(v) {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Sends order confirmation email with rental details
- */
 async function sendOrderConfirmation(order) {
   const recipient = order.customerDetails?.email;
   if (!recipient) return null;
@@ -29,7 +26,7 @@ async function sendOrderConfirmation(order) {
       <div style="padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 8px 8px;">
         <p>Dear <strong>${_escHtml(order.customerDetails?.name || 'Customer')}</strong>,</p>
         <p>Your equipment reservation <strong>${_escHtml(order.orderNumber)}</strong> has been secured and confirmed!</p>
-        
+
         <div style="background: #f8fafc; padding: 15px; border-radius: 6px; margin: 20px 0;">
           <h4 style="margin: 0 0 10px 0; color: #0f172a;">Booking Details:</h4>
           <p style="margin: 4px 0; font-size: 14px;">📅 <strong>Pickup Date:</strong> ${new Date(order.startDate).toLocaleString('en-IN')}</p>
@@ -62,14 +59,10 @@ async function sendOrderConfirmation(order) {
   }
 }
 
-/**
- * Sends pre-return reminder (N days before return) with deduplication check
- */
 async function sendPreReturnReminder(order, leadDays = 2) {
   const recipient = order.customerDetails?.email;
   if (!recipient) return false;
 
-  // Deduplication check
   try {
     if (NotificationLog.db && NotificationLog.db.readyState === 1) {
       const existing = await NotificationLog.findOne({
@@ -77,11 +70,11 @@ async function sendPreReturnReminder(order, leadDays = 2) {
         type: 'RETURN_REMINDER'
       });
       if (existing) {
-        return false; // Already sent
+        return false;
       }
     }
   } catch (e) {
-    // continue if DB check fails
+
   }
 
   const subject = `Reminder: Return Due in ${leadDays} Day(s) — Order ${String(order.orderNumber || '').replace(/[\r\n]/g, '')}`;
@@ -135,9 +128,6 @@ async function sendPreReturnReminder(order, leadDays = 2) {
   }
 }
 
-/**
- * Sends overdue penalty notice
- */
 async function sendOverdueAlert(order, lateFeeAccrued) {
   const recipient = order.customerDetails?.email;
   if (!recipient) return false;

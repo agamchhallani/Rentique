@@ -1,7 +1,6 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load env from API_KEYS_VAULT first, then backend/.env
 dotenv.config({ path: path.join(__dirname, '../../../API_KEYS_VAULT/.env') });
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
@@ -46,7 +45,6 @@ async function testGmailSmtp() {
     process.exit(1);
   }
 
-  // Send a self-test email to verify real end-to-end delivery
   try {
     console.log(`Sending live verification test email to ${user}...`);
     const testOtp = Math.floor(100000 + Math.random() * 900000);

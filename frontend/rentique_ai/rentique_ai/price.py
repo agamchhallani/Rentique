@@ -15,12 +15,10 @@ from sklearn.model_selection import GroupKFold
 
 DISCLAIMER = "Retail-price estimate from scraped catalogue data. Not a rental price."
 
-
 def parse_money(s):
     if pd.isna(s): return np.nan
     t = re.sub(r"[^\d.]", "", str(s).replace(",", ""))
     return float(t) if t else np.nan
-
 
 def prep_furniture(df: pd.DataFrame) -> pd.DataFrame:
     d = df.drop_duplicates().copy()
@@ -37,7 +35,6 @@ def prep_furniture(df: pd.DataFrame) -> pd.DataFrame:
     d["target"] = d["price"]
     return d.reset_index(drop=True)
 
-
 def prep_electronics(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
     d["actual"] = d["actual_price"].map(parse_money)           # list price; discount_price excluded (leakage)
@@ -52,7 +49,6 @@ def prep_electronics(df: pd.DataFrame) -> pd.DataFrame:
     d["text"] = d["name"]
     d["target"] = d["actual"]
     return d.reset_index(drop=True)
-
 
 class _Reg:
     def __init__(self, numeric):
@@ -74,7 +70,6 @@ class _Reg:
     def predict(self, d):
         return np.exp(self.r.predict(self._x(d, False)))
 
-
 def evaluate(d: pd.DataFrame, numeric, n_splits=5) -> dict:
     splits = min(n_splits, int(d.group.nunique())) if len(d) else 0
     if len(d) < 200 or splits < 2:
@@ -91,12 +86,10 @@ def evaluate(d: pd.DataFrame, numeric, n_splits=5) -> dict:
                                       "MedAE": float(median_absolute_error(true, base)), "median_abs_pct_error": mape(base)},
             "price_median": float(np.median(true)), "disclaimer": DISCLAIMER}
 
-
 SPECS = {
     "furniture": {"prep": prep_furniture, "numeric": ["rated", "rate_f", "delivery"], "currency": "EGP (unverified)"},
     "electronics": {"prep": prep_electronics, "numeric": ["rated", "rate_f", "n_rate"], "currency": "INR"},
 }
-
 
 def train_and_save(kind, csv_path, models_dir):
     spec = SPECS[kind]
@@ -108,7 +101,6 @@ def train_and_save(kind, csv_path, models_dir):
     joblib.dump({"model": m, "currency": spec["currency"], "range": (float(lo), float(hi)),
                  "eval": rep, "kind": kind}, Path(models_dir) / f"price_{kind}.joblib")
     return rep
-
 
 class PriceEstimator:
     def __init__(self, models_dir, kind):

@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
             };
 
-            // Default event date to 14 days in future (local device calendar)
             if (dateInput) {
                 const d = new Date();
                 d.setDate(d.getDate() + 14);
@@ -120,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 current.push(newReminder);
                 saveReminders(current);
 
-                // Add notification
                 if (catalog.addNotification) {
                     catalog.addNotification(`Scheduled reminder for "${title}" on ${eventDate}.`);
                 }
@@ -136,7 +134,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             };
 
-            // Seed initial sample if empty so user sees immediate value
             if (getSavedReminders().length === 0) {
                 const sampleDate = new Date();
                 sampleDate.setDate(sampleDate.getDate() + 10);

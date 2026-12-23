@@ -1,6 +1,3 @@
-/**
- * Rentique Catalog Search & Multi-Facet Filter Module
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define([], factory);
@@ -14,16 +11,12 @@
 
     const PRODUCTS = (catalogData && catalogData.PRODUCTS) || [];
 
-    // =========================================================================
-    // 12. UNIVERSAL FILTER ENGINE
-    // =========================================================================
     function filterProductsSync(productsList, filters = {}) {
         let products = Array.isArray(productsList) && productsList.length > 0 ? [...productsList] : [...PRODUCTS];
 
-        // 1. Smart Multi-Token Relevance Search
         const searchStr = (filters.query || filters.search || '').trim().toLowerCase();
         if (searchStr) {
-            // Split search string into clean alphanumeric keywords
+
             const tokens = searchStr.split(/[\s,+/&|#\-_]+/).filter(t => t.length > 0);
 
             if (tokens.length > 0) {
@@ -44,7 +37,6 @@
                     let matchCount = 0;
                     let score = 0;
 
-                    // Exact contiguous phrase bonus
                     if (corpus.includes(searchStr)) score += 50;
                     if (name.includes(searchStr)) score += 100;
 
@@ -59,7 +51,6 @@
                         if (matched) matchCount++;
                     });
 
-                    // Include if: ALL tokens match, or exact phrase matches, or high relevance score
                     if (matchCount === tokens.length || corpus.includes(searchStr) || score >= 35) {
                         scored.push({ p, score });
                     }
@@ -70,7 +61,6 @@
             }
         }
 
-        // 2. Category Filter (Guarded strict slug/ID + legacy category mapping; never match empty pCatId)
         const cat = (filters.category || '').toLowerCase().trim();
         if (cat && cat !== 'all' && cat !== 'All') {
             const LEGACY_CATEGORY_MAP = {
@@ -99,21 +89,18 @@
                 return false;
             });
 
-            // If a text search is active and category filter gives 0 results, keep search matches
             if (catMatches.length > 0 || !searchStr) {
                 products = catMatches;
             }
         }
 
-        // 3. Occasion Filter
         const occ = (filters.occasion || '').toLowerCase().trim();
         if (occ && occ !== 'all' && occ !== 'All') {
-            products = products.filter(p => 
+            products = products.filter(p =>
                 (p.occasions || []).some(o => o.toLowerCase().includes(occ) || occ.includes(o.toLowerCase()))
             );
         }
 
-        // 4. Location / City Filter (with Bangalore/Bengaluru and Delhi/Delhi NCR aliases)
         const loc = (filters.location || filters.city || '').toLowerCase().trim();
         if (loc && loc !== 'all' && loc !== 'All') {
             const locAliases = [loc];
@@ -127,7 +114,6 @@
             });
         }
 
-        // 5. Price Min/Max (Daily Rate)
         if (filters.minPrice !== undefined && filters.minPrice !== null && filters.minPrice !== '') {
             const min = Number(filters.minPrice);
             if (!isNaN(min)) {
@@ -141,7 +127,6 @@
             }
         }
 
-        // 6. Security Deposit Filter
         if (filters.deposit || filters.maxDeposit) {
             const dep = filters.deposit || filters.maxDeposit;
             if (dep === 'zero') {
@@ -153,24 +138,20 @@
             }
         }
 
-        // 7. Condition Filter (New, Like new, Good, Used)
         if (filters.condition && filters.condition !== 'all' && filters.condition !== 'All') {
             products = products.filter(p => (p.condition || 'Like new').toLowerCase() === filters.condition.toLowerCase());
         }
 
-        // 8. Delivery / Pickup Filter
         if (filters.delivery && filters.delivery !== 'all' && filters.delivery !== 'All') {
             products = products.filter(p => (p.deliveryOptions || []).some(d => d.toLowerCase().includes(filters.delivery.toLowerCase())));
         } else if (filters.deliveryOption && filters.deliveryOption !== 'all' && filters.deliveryOption !== 'All') {
             products = products.filter(p => (p.deliveryOptions || []).includes(filters.deliveryOption));
         }
 
-        // 9. Verified Owner Filter
         if (filters.verifiedOnly) {
             products = products.filter(p => p.owner && p.owner.verified);
         }
 
-        // 10. Sorting
         if (filters.sort) {
             switch (filters.sort) {
                 case 'price_asc':

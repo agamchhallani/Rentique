@@ -6,9 +6,6 @@ const { SEED_PRODUCTS } = require('../seed/seedData');
 const orderStore = require('../services/orderStore');
 const logger = require('../utils/logger');
 
-/**
- * Get distinct categories with product counts and metadata
- */
 async function getCategories(req, res, next) {
   try {
     let categories = [];
@@ -70,10 +67,6 @@ async function getCategories(req, res, next) {
   }
 }
 
-/**
- * Get filtered product catalog with live stock status
- * Returns array directly for storefront/catalog compatibility, or object if format=object
- */
 function _escapeRegex(str) {
   return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -147,13 +140,13 @@ async function getProducts(req, res, next) {
         prod.id = String(prod._id);
         prod.availableUnits = availableUnits;
         prod.maintenanceUnits = maintenanceUnits;
-        prod.price = prod.dailyRate; // Compatibility alias
-        prod.stock = prod.stockCount; // Compatibility alias
+        prod.price = prod.dailyRate;
+        prod.stock = prod.stockCount;
       }
     }
 
     if (!products || products.length === 0) {
-      // Fallback to rich seed + owner-added catalog
+
       let filtered = orderStore.getAllCatalogProducts().map((p, idx) => ({
         ...p,
         _id: p._id || ('seed_prod_' + (idx + 1)),
@@ -203,10 +196,6 @@ async function getProducts(req, res, next) {
   }
 }
 
-/**
- * Get single product by ID or SKU with full specifications and accessories
- * Returns root properties and nested .product for full compatibility
- */
 async function getProductById(req, res, next) {
   try {
     const { id } = req.params;
@@ -275,9 +264,6 @@ async function getProductById(req, res, next) {
   }
 }
 
-/**
- * Check product availability for specific date range
- */
 async function checkProductAvailability(req, res, next) {
   try {
     const { id } = req.params;
@@ -313,10 +299,6 @@ async function checkProductAvailability(req, res, next) {
   }
 }
 
-/**
- * Admin Inventory Management Overview
- * Returns { success: true, products, summary, categories }
- */
 async function getAdminInventory(req, res, next) {
   try {
     let products = [];
@@ -403,10 +385,6 @@ async function getAdminInventory(req, res, next) {
   }
 }
 
-/**
- * Admin Calendar Gantt Timeline
- * Returns { success: true, units: [...] }
- */
 async function getAdminCalendar(req, res, next) {
   try {
     let units = [];
@@ -508,9 +486,6 @@ async function getAdminCalendar(req, res, next) {
   }
 }
 
-/**
- * Get product 30-day timeline for Gantt / calendar views
- */
 async function getProductCalendar(req, res, next) {
   try {
     const { id } = req.params;
@@ -534,9 +509,6 @@ function _safeImageUrl(url, fallback) {
   return /^(https?:\/\/|\/images\/|images\/)/i.test(raw) ? raw : fallback;
 }
 
-/**
- * Create a new product and provision serialized inventory units (Admin Portal & Quick Admin)
- */
 async function createAdminProduct(req, res, next) {
   try {
     const body = req.body || {};
@@ -615,9 +587,6 @@ async function createAdminProduct(req, res, next) {
   }
 }
 
-/**
- * Update an existing product's details, stock, pricing, or buffer
- */
 async function updateAdminProduct(req, res, next) {
   try {
     const { id } = req.params;
@@ -662,17 +631,11 @@ async function updateAdminProduct(req, res, next) {
   }
 }
 
-/**
- * Configure post-rental turnaround buffer hours for a product
- */
 async function updateProductBuffer(req, res, next) {
   req.params.id = req.params.productId;
   return updateAdminProduct(req, res, next);
 }
 
-/**
- * List serialized inventory units (optionally filtered by productId)
- */
 async function getAdminUnits(req, res, next) {
   try {
     const { productId } = req.query;
@@ -703,9 +666,6 @@ async function getAdminUnits(req, res, next) {
   }
 }
 
-/**
- * Toggle unit availability / maintenance status
- */
 async function updateUnitStatus(req, res, next) {
   try {
     const { unitId } = req.params;

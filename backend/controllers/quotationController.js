@@ -9,9 +9,6 @@ const logger = require('../utils/logger');
 
 const fallbackQuotations = new Map();
 
-/**
- * Generate a formal quotation with transparent pricing breakdown and hold lock
- */
 async function createQuotation(req, res, next) {
   try {
     const {
@@ -74,10 +71,8 @@ async function createQuotation(req, res, next) {
       });
     }
 
-    // Determine segment (authenticated user segment takes priority)
     const segment = req.user?.customerSegment || customerSegment || 'Standard';
 
-    // Calculate price breakdown
     const pricing = await calculatePrice({
       product,
       startDate,
@@ -190,9 +185,6 @@ async function createQuotation(req, res, next) {
   }
 }
 
-/**
- * Retrieve quotation by ID or quotation number
- */
 async function getQuotationById(req, res, next) {
   try {
     const { id } = req.params;

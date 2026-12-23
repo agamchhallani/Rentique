@@ -22,7 +22,6 @@ files.forEach(f => {
   let content = fs.readFileSync(filePath, 'utf8');
   let changed = false;
 
-  // Replace standard nav item
   if (content.includes('<li><a href="basket-builder.html">AI Shopping Bag</a></li>')) {
     content = content.replace(
       '<li><a href="basket-builder.html">AI Shopping Bag</a></li>',
@@ -31,7 +30,6 @@ files.forEach(f => {
     changed = true;
   }
 
-  // Replace active nav item if any
   if (content.includes('<li><a href="basket-builder.html" class="active">AI Shopping Bag</a></li>')) {
     content = content.replace(
       '<li><a href="basket-builder.html" class="active">AI Shopping Bag</a></li>',

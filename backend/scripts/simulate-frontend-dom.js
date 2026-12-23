@@ -33,7 +33,6 @@ async function runEndToEndVerification() {
             failed++;
         }
 
-        // Verify all returned items match the category
         catFiltered.forEach(p => {
             const catLower = cat.id.toLowerCase();
             const pCatId = (p.categoryId || '').toLowerCase();

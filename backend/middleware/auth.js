@@ -20,10 +20,8 @@ async function auth(req, res, next) {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
 
-    // Attach decoded token metadata
     req.user = decoded;
 
-    // Optionally populate live user record if DB is connected
     if (decoded.userId && User.db && User.db.readyState === 1) {
       try {
         const user = mongoose.Types.ObjectId.isValid(String(decoded.userId))
@@ -48,7 +46,6 @@ async function auth(req, res, next) {
   }
 }
 
-// Middleware for optional auth (e.g. checkout or quoting where guest is allowed)
 function optionalAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -59,7 +56,7 @@ function optionalAuth(req, res, next) {
     const token = authHeader.split(' ')[1];
     req.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
   } catch (e) {
-    // Ignore invalid token on optional auth
+
   }
   next();
 }

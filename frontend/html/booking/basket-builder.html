@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="/css/booking/basket-builder.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -68,7 +68,6 @@
         </div>
     </nav>
 
-    <!-- Main Container -->
     <main class="builder-container">
         <div class="section-header" style="text-align: left; margin-bottom: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -83,13 +82,12 @@
             </p>
         </div>
 
-        <!-- Presets -->
         <div class="preset-shelf" id="preset-shelf">
-            <!-- Rendered by JS -->
+
         </div>
 
         <div class="builder-grid">
-            <!-- Left: Requirement Form -->
+
             <section id="builder-requirement-section" aria-labelledby="builder-req-heading" class="requirement-card">
                 <h2 id="builder-req-heading" style="font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
                     <span>📝</span>
@@ -133,7 +131,6 @@
                 </div>
             </section>
 
-            <!-- Right: Dynamic Basket Output -->
             <div class="basket-panel" id="basket-panel">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                     <div>
@@ -145,32 +142,28 @@
                         </p>
                     </div>
                     <div id="tier-badge-container">
-                        <!-- Dynamic Discount Tier Badge -->
+
                     </div>
                 </div>
 
-                <!-- Budget Health Banner -->
                 <div id="budget-banner" class="budget-alert within">
-                    <!-- Populated by JS -->
+
                 </div>
 
-                <!-- Basket Items List -->
                 <div id="basket-items-list">
-                    <!-- Populated by JS -->
+
                 </div>
 
-                <!-- Manual Add Product Section -->
                 <div style="margin-top: 16px; padding: 12px 16px; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-sm); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                     <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">+ Add Additional Item:</span>
                     <select id="manual-add-select" class="builder-input" style="flex: 1; min-width: 180px; padding: 6px 10px; font-size: 0.82rem;">
-                        <!-- Populated by JS -->
+
                     </select>
                     <button type="button" id="btn-manual-add" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.82rem;">
                         Add to Basket
                     </button>
                 </div>
 
-                <!-- Cost Summary -->
                 <div class="basket-cost-summary">
                     <div class="cost-row">
                         <span>Base Rental Subtotal</span>
@@ -194,7 +187,6 @@
                     </div>
                 </div>
 
-                <!-- Checkout Actions -->
                 <div style="display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap;">
                     <button type="button" id="btn-add-to-cart" class="btn btn-secondary" style="flex: 1; padding: 12px;">
                         🛒 Add All to Marketplace Cart
@@ -207,7 +199,6 @@
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -259,8 +250,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Scripts -->
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

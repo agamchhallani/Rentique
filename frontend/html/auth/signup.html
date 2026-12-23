@@ -97,7 +97,7 @@
                             ✓ Email Verified
                         </span>
                     </div>
-                    
+
                     <div class="email-input-action-row" style="display: flex; gap: 8px;">
                         <div style="position: relative; flex: 1;">
                             <input type="email" id="signup-email" class="form-input" placeholder="rohan@example.com" required autocomplete="email" style="padding-right: 36px;">
@@ -119,7 +119,7 @@
                             </span>
                             <span id="otp-countdown-text" style="margin-left: auto; font-size: 0.78rem; color: var(--gold-600); font-weight: 600;"></span>
                         </div>
-                        
+
                         <p style="margin: 6px 0 10px 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;">
                             Check your Gmail inbox (and Spam/Promotions folder) for the email from <strong>RENTIQUE</strong> with your 6-digit code.
                         </p>
@@ -336,7 +336,6 @@
                     <p>Approved refunds will be initiated within the applicable legal or prescribed period. Actual credit timing may depend on the payment provider or banking system.</p>
                 </div>
 
-                <!-- 6. Security Deposit -->
                 <div class="terms-section-block" id="terms-sec-6">
                     <h3 class="terms-section-title"><span class="terms-sec-num">6</span> Security Deposit</h3>
                     <p>A Security Deposit may cover valid, disclosed contractual liabilities, including eligible late-return charges, cleaning fees, damage costs and missing accessories.</p>
@@ -436,7 +435,6 @@
                     <p>Customers retain the right to approach a competent consumer commission, regulator or other lawful dispute-resolution authority. The internal complaint process does not waive those rights.</p>
                 </div>
 
-                <!-- 15. Platform Availability, Security and Acceptable Use -->
                 <div class="terms-section-block" id="terms-sec-15">
                     <h3 class="terms-section-title"><span class="terms-sec-num">15</span> Platform Availability, Security and Acceptable Use</h3>
                     <p>TechMinds will make reasonable efforts to keep the Platform available and maintain accurate booking and inventory records.</p>
@@ -513,11 +511,10 @@
         </div>
     </div>
 
-<!-- Official Google Authentication Modal with Compulsory OTP Verification -->
     <div id="google-direct-modal" class="google-chooser-overlay" onclick="closeGoogleDirectModal(event)">
         <div class="google-chooser-card" onclick="event.stopPropagation()">
             <div style="position: absolute; top: 16px; right: 16px; cursor: pointer; font-size: 1.25rem; color: var(--text-muted); line-height: 1; padding: 4px;" onclick="closeGoogleDirectModal()">✕</div>
-            
+
             <div class="google-chooser-header">
                 <svg viewBox="0 0 24 24" width="44" height="44" style="margin-bottom: 10px;">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -547,7 +544,6 @@
                 </div>
             </div>
 
-            <!-- STEP 2: Compulsory 6-digit OTP Verification Form -->
             <div id="google-step-otp" style="display: none; margin-top: 0.75rem;">
                 <div style="background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.28); border-radius: 12px; padding: 10px 14px; margin-bottom: 1.25rem; text-align: center;">
                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px;">Verification code sent to:</div>

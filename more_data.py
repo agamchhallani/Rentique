@@ -272,7 +272,6 @@ KNOWLEDGE_FAQS = [
     },
 ]
 
-
 def load_catalog_data_from_js() -> dict:
     """Safely inspect frontend/js/catalog-data.js using Node so Python stays synced."""
     js_loader = (
@@ -294,7 +293,6 @@ def load_catalog_data_from_js() -> dict:
         return json.loads(res.stdout)
     except (FileNotFoundError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Failed loading {CATALOG_DATA_JS.name} via Node: {exc}") from exc
-
 
 def merge_catalog(base_products: list[dict], extras: list[dict]) -> list[dict]:
     """Deduplicate catalog by string product ID, enriching each record for AI Copilot."""
@@ -333,14 +331,12 @@ def merge_catalog(base_products: list[dict], extras: list[dict]) -> list[dict]:
 
     return list(by_id.values())
 
-
 def write_backend_more_data(payload: dict) -> None:
     BACKEND_JSON.parent.mkdir(parents=True, exist_ok=True)
     BACKEND_JSON.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-
 
 def inject_into_copilot_js(payload: dict) -> None:
     content = COPILOT_JS.read_text(encoding="utf-8")
@@ -375,7 +371,6 @@ def inject_into_copilot_js(payload: dict) -> None:
     updated = content[:start_idx] + new_block + content[end_idx:]
     COPILOT_JS.write_text(updated, encoding="utf-8")
 
-
 def main() -> None:
     cat_bundle = load_catalog_data_from_js()
     merged_catalog = merge_catalog(cat_bundle["products"], EXTRA_CATALOG_ITEMS)
@@ -397,7 +392,6 @@ def main() -> None:
         f"categories={len(cat_bundle['categories'])} | occasions={len(cat_bundle['occasions'])} | "
         f"faqs={len(KNOWLEDGE_FAQS)}"
     )
-
 
 if __name__ == "__main__":
     main()

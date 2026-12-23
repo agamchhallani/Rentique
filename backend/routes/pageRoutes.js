@@ -3,11 +3,6 @@ const fs = require('fs');
 const path = require('path');
 const { buildSitemapXml } = require('../services/seoService');
 
-/**
- * Builds the storefront & admin HTML page router for the given frontend root.
- * @param {string} frontendPath
- * @returns {import('express').Router}
- */
 function createPageRoutes(frontendPath) {
   const router = express.Router();
 
@@ -122,4 +117,3 @@ function resolveSafeOrigin(req) {
 }
 
 module.exports = createPageRoutes;
-

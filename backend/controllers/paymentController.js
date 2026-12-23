@@ -25,9 +25,6 @@ function toValidNumber(value) {
   return Number.isFinite(num) ? num : null;
 }
 
-/**
- * Resolve quotation from MongoDB or request fallback and calculate chargeable amount.
- */
 async function resolveQuotationAndAmount(req, quotationId, paymentOption, forcedDemoFlag = null) {
   let quotation = null;
   if (Quotation.db && Quotation.db.readyState === 1 && quotationId) {
@@ -91,9 +88,6 @@ async function resolveQuotationAndAmount(req, quotationId, paymentOption, forced
   return { quotation, normalizedOption, chargeAmount, isDemoPayment };
 }
 
-/**
- * Shared atomic order reservation, ledger recording, and email dispatch.
- */
 async function finalizeConfirmedOrder({
   req,
   quotation,
@@ -238,7 +232,6 @@ async function finalizeConfirmedOrder({
     }
   }
 
-  // Always record order into live orderStore so Owner Portal, Operations, Inventory & Reports update immediately
   const storeItems = orderItems.map((it) => ({
     ...it,
     productId: String(primaryItem.productId?._id || primaryItem.productId || '1')
@@ -304,9 +297,6 @@ function _isSessionOwner(req, session) {
   return false;
 }
 
-/**
- * Create a YouPI-PG UPI Checkout Session with dynamic UPI URI & SVG QR code
- */
 async function createYoupiPaymentSession(req, res, next) {
   try {
     const { quotationId, paymentOption = 'FULL_UPFRONT', customerDetails = {} } = req.body;
@@ -337,9 +327,6 @@ async function createYoupiPaymentSession(req, res, next) {
   }
 }
 
-/**
- * Check YouPI-PG session status (for polling / observer status)
- */
 async function getYoupiSessionStatus(req, res, next) {
   try {
     const session = getYoupiSession(req.params.sessionId);
@@ -363,9 +350,6 @@ async function getYoupiSessionStatus(req, res, next) {
   }
 }
 
-/**
- * Verify YouPI-PG UPI Payment (via UTR reference or observed webhook) and confirm order
- */
 async function verifyYoupiPayment(req, res, next) {
   try {
     const {
@@ -456,9 +440,6 @@ async function verifyYoupiPayment(req, res, next) {
   }
 }
 
-/**
- * Simulate YouPI-PG Demo Observer Success (marks ₹0 / sandbox session as OBSERVED_SUCCESS)
- */
 async function simulateYoupiDemoPayment(req, res, next) {
   try {
     const { sessionId } = req.body || {};
@@ -507,9 +488,6 @@ async function simulateYoupiDemoPayment(req, res, next) {
   }
 }
 
-/**
- * YouPI-PG Signed Webhook Handler (HMAC-SHA256 verified)
- */
 async function handleYoupiWebhook(req, res, next) {
   try {
     const sig = req.headers['x-youpi-signature'];

@@ -14,7 +14,6 @@ router.get('/config', (req, res) => {
   });
 });
 
-// YouPI-PG Sovereign UPI Gateway Routes (login required to buy/pay)
 router.post('/youpi/create-session', auth, paymentLimiter, paymentController.createYoupiPaymentSession);
 router.get('/youpi/session/:sessionId', auth, paymentController.getYoupiSessionStatus);
 router.post('/youpi/verify', auth, paymentController.verifyYoupiPayment);

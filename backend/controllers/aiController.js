@@ -43,7 +43,7 @@ function runPythonScript(scriptName, payload, timeoutMs = 4000) {
 
     child.stdout.on('data', (d) => { stdout += d.toString(); });
     child.stderr.on('data', (d) => { stderr += d.toString(); });
-    child.stdin.on('error', () => { /* Ignore EPIPE if Python exits early */ });
+    child.stdin.on('error', () => {  });
     child.on('error', (err) => {
       clearTimeout(timer);
       reject(err);
@@ -65,9 +65,6 @@ function runPythonScript(scriptName, payload, timeoutMs = 4000) {
   });
 }
 
-/**
- * Conversational AI Assistant
- */
 async function handleAssistant(req, res, next) {
   try {
     const { query, history = [] } = req.body || {};
@@ -99,9 +96,6 @@ async function handleAssistant(req, res, next) {
   }
 }
 
-/**
- * AI Rental Basket Builder with structured JSON output grounded in inventory
- */
 async function handleBasketBuilder(req, res, next) {
   try {
     const { prompt, targetBudget = 15000, durationDays = 2 } = req.body || {};
@@ -134,9 +128,6 @@ async function handleBasketBuilder(req, res, next) {
   }
 }
 
-/**
- * AI Demand Radar Analytics (Unmet demand telemetry & inventory expansion insights)
- */
 async function getDemandRadar(req, res, next) {
   try {
     let products = [];
@@ -233,7 +224,6 @@ async function getDemandRadar(req, res, next) {
   }
 }
 
-// In-memory store for unmet demand radar logs
 const unmetDemandRequests = [
   {
     id: 'req_init_1',
@@ -255,9 +245,6 @@ const unmetDemandRequests = [
   }
 ];
 
-/**
- * Record an unmet equipment demand request from customer or telemetry
- */
 async function recordUnmetDemand(req, res, next) {
   try {
     const { productType, location = 'Global', startDate, endDate, notes = '' } = req.body || {};
@@ -291,9 +278,6 @@ async function recordUnmetDemand(req, res, next) {
   }
 }
 
-/**
- * Get all unmet demand requests
- */
 async function getUnmetDemand(req, res, next) {
   try {
     res.json({
@@ -306,9 +290,6 @@ async function getUnmetDemand(req, res, next) {
   }
 }
 
-/**
- * AI Category Suggestion with Gemini 1.5 Flash & rule-based resilience
- */
 async function suggestCategory(req, res, next) {
   try {
     const { title, description = '', top_k = 3 } = req.body;
@@ -324,7 +305,6 @@ async function suggestCategory(req, res, next) {
     const cleanTitle = title.trim();
     const cleanDesc = typeof description === 'string' ? description.trim() : '';
 
-    // First attempt: Local Python AI Service if running
     const pythonUrl = (process.env.RENTIQUE_AI_URL || 'http://127.0.0.1:8001').replace(/\/+$/, '');
     const apiKey = process.env.RENTIQUE_AI_API_KEY || '';
 
@@ -349,10 +329,9 @@ async function suggestCategory(req, res, next) {
         });
       }
     } catch (_) {
-      // Python HTTP service (8001) offline; try direct on-demand Python predictor next
+
     }
 
-    // Second attempt: Fast on-demand Python predictor (backend/python/listing_predictor.py)
     try {
       const pyPred = await runPythonScript('listing_predictor.py', {
         title: cleanTitle,
@@ -369,7 +348,6 @@ async function suggestCategory(req, res, next) {
       logger.warn(`On-demand Python predictor fallback to Gemini/heuristics: ${pyErr.message}`);
     }
 
-    // Third attempt: Gemini AI Client if configured
     const { generativeModel, hasGeminiKey } = require('../config/gemini');
     if (hasGeminiKey() && generativeModel) {
       try {
@@ -420,7 +398,6 @@ Respond ONLY with valid JSON in this exact structure:
       }
     }
 
-    // Third attempt: Heuristic pattern classification
     const textLower = (cleanTitle + ' ' + cleanDesc).toLowerCase();
     let bestCategory = 'Cinema & Video';
     let alternative = 'Photography & Studio';

@@ -100,6 +100,5 @@ def main():
     (config.ROOT / "reports" / "image_eval.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     print(f"test accuracy={rep['test_accuracy']:.3f} macro-F1={rep['test_macro_f1']:.3f}  -> reports\\image_eval.json")
 
-
 if __name__ == "__main__":
     main()

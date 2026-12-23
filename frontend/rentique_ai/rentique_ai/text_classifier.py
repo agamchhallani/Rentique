@@ -16,14 +16,11 @@ from sklearn.model_selection import StratifiedGroupKFold
 MODEL_FILE = "text_classifier.joblib"
 MIN_ITEMS_PER_CLASS = 2  # a class needs >=2 distinct groups to be evaluated at all
 
-
 def _clean_part(v) -> str:
     return "" if v is None or (isinstance(v, float) and np.isnan(v)) else str(v)
 
-
 def make_text(title, description="") -> str:
     return f"{_clean_part(title)} . {_clean_part(description)}".strip().lower()
-
 
 class _Model:
     def __init__(self):
@@ -46,7 +43,6 @@ class _Model:
     def classes_(self):
         return self.clf.classes_
 
-
 def load_labelled(csv_path, title="title", desc="description", label="category", group=None) -> pd.DataFrame:
     df = csv_path.copy() if isinstance(csv_path, pd.DataFrame) else pd.read_csv(csv_path)
     descs = df[desc] if desc in df else [""] * len(df)
@@ -57,7 +53,6 @@ def load_labelled(csv_path, title="title", desc="description", label="category",
         "group": df[group].astype(str) if (group and group in df) else df.index.astype(str),
     })
     return out[(out.text.str.len() > 3) & (out.label != "")].reset_index(drop=True)
-
 
 def evaluate(df: pd.DataFrame, n_splits=5, seed=42) -> dict:
     """Grouped, stratified cross-validation (a product/group never appears in train and test)."""
@@ -91,14 +86,12 @@ def evaluate(df: pd.DataFrame, n_splits=5, seed=42) -> dict:
                       for k, v in rep.items() if k not in ("accuracy", "macro avg", "weighted avg")},
     }
 
-
 def train_and_save(df: pd.DataFrame, models_dir, meta: dict | None = None) -> Path:
     m = _Model().fit(df.text, df.label)
     models_dir = Path(models_dir); models_dir.mkdir(parents=True, exist_ok=True)
     p = models_dir / MODEL_FILE
     joblib.dump({"model": m, "meta": meta or {}, "n_train": int(len(df))}, p)
     return p
-
 
 class TextCategorizer:
     def __init__(self, models_dir, category_map: dict | None = None,

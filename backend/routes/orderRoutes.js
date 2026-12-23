@@ -15,4 +15,3 @@ router.get('/orders/:id/contract-pdf', auth, orderController.getOrderContract);
 router.get('/orders/:id/handover-slip', auth, orderController.getOrderHandoverSlip);
 
 module.exports = router;
-

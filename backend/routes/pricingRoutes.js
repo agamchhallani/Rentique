@@ -14,4 +14,3 @@ router.put('/admin/rules/:id', pricingController.updateDiscountRule);
 router.delete('/admin/rules/:id', pricingController.deleteDiscountRule);
 
 module.exports = router;
-

@@ -1,7 +1,3 @@
-/**
- * Owner Module: Real-Time Order & Inventory Cross-Tab Synchronization
- * Coordinates updates across checkout, customer tabs, and Owner Portal tabs.
- */
 (function (root) {
     'use strict';
 

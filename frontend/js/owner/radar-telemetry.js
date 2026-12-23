@@ -1,6 +1,3 @@
-/**
- * Owner Radar Module: Search Telemetry & Unmet Inventory Opportunities Dataset
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define([], factory);

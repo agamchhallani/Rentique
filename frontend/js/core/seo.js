@@ -1,6 +1,3 @@
-/**
- * Rentique SEO & Structured Data Module (Canonical, Open Graph, Twitter Card & Schema.org JSON-LD)
- */
 (function (root) {
     'use strict';
 

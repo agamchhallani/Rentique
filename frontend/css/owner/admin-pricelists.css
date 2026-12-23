@@ -30,7 +30,6 @@
         }
         body.dark-theme .admin-nav-badge { color: var(--gold-400); }
 
-        /* Summary Stat Cards Grid */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -95,7 +94,6 @@
             gap: 6px;
         }
 
-        /* Module Panels */
         .admin-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -125,7 +123,6 @@
             gap: 10px;
         }
 
-        /* Segment Tabs */
         .segment-tabs {
             display: flex;
             background: var(--bg-muted);
@@ -155,7 +152,6 @@
             box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
         }
 
-        /* Pricelist Cards Grid */
         .pricelists-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -210,7 +206,6 @@
             border: 1px solid var(--border-color);
         }
 
-        /* Rules Table */
         .rules-table {
             width: 100%;
             border-collapse: collapse;
@@ -239,7 +234,6 @@
             border-bottom: none;
         }
 
-        /* Pricing Preview Calculator */
         .calculator-layout {
             display: grid;
             grid-template-columns: 1fr 1.2fr;
@@ -285,7 +279,6 @@
             -webkit-text-fill-color: transparent;
         }
 
-        /* Recommendation Banner */
         .recommendation-banner {
             background: var(--gold-gradient-soft);
             border: 1px solid var(--gold-400);
@@ -302,7 +295,6 @@
             line-height: 1;
         }
 
-        /* Matrix Drawer / Grid */
         .matrix-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -325,7 +317,6 @@
             margin-bottom: 6px;
         }
 
-        /* Responsiveness */
         @media (max-width: 900px) {
             .calculator-layout { grid-template-columns: 1fr; }
             .panel-header { flex-direction: column; align-items: flex-start; }

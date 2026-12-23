@@ -90,7 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadPortalData();
 
-    // Real-time multi-tab update when any user buys a product
     window.addEventListener('storage', (e) => {
         if (e.key === 'rentique_owner_sync') loadPortalData();
     });

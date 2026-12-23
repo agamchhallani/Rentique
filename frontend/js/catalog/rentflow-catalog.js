@@ -1,7 +1,3 @@
-/**
- * Rentique • THE CURATED SHARING NETWORK
- * Master Catalog Facade (Composes catalog-data.js, catalog-storage.js, catalog-filters.js)
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define(['./catalog-data', './catalog-storage', './catalog-filters'], factory);
@@ -18,7 +14,7 @@
             root.RentiqueCatalogFilters
         );
         root.RentiqueCatalog = cat;
-        root.RentFlowCatalog = cat; // Backwards compatibility alias
+        root.RentFlowCatalog = cat;
     }
 }(typeof self !== 'undefined' ? self : this, function (catalogData, catalogStorage, catalogFilters) {
     'use strict';
@@ -144,7 +140,7 @@
                 }
             }
         } catch (e) {
-            // Fallback to static catalog
+
         }
         return PRODUCTS;
     }
@@ -163,7 +159,6 @@
         rawProducts: PRODUCTS,
         durationTiers: DURATION_TIERS,
 
-        // Core Queries
         getAllCategories: () => CATEGORIES,
         getAllOccasions: () => OCCASIONS,
         getAllProducts,
@@ -183,7 +178,6 @@
         filterProductsSync,
         filterProducts,
 
-        // Availability & Quotation
         checkAvailability: function (productId) {
             const p = PRODUCTS.find(prod => String(prod.id) === String(productId));
             if (!p) return { available: false, message: 'Item not found' };
@@ -199,7 +193,6 @@
         getDurationDiscount,
         calculateQuotation,
 
-        // Persistence Modules (Cart, Wishlist, Reminders, Checklists, Group Plans, Demand Radar)
         ...(catalogStorage || {})
     };
 }));

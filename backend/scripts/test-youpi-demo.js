@@ -63,7 +63,7 @@ function invokeApp(method, url, body = null, headers = {}) {
 }
 
 async function runTests() {
-  // 0. Unauthenticated user MUST NOT be able to create payment session or buy
+
   const unauthSess = await invokeApp('POST', '/api/payments/youpi/create-session', {
     amount: 0,
     demoMode: true,
@@ -86,7 +86,6 @@ async function runTests() {
   );
   const authHeader = { authorization: `Bearer ${authToken}` };
 
-  // 1. Authenticated ₹0 YouPI session & no-verification confirmation
   const zeroSess = await invokeApp('POST', '/api/payments/youpi/create-session', {
     amount: 0,
     demoMode: true,
@@ -115,7 +114,6 @@ async function runTests() {
   assert.strictEqual(zeroVer.data.order.paymentGateway, 'YouPI-PG Direct UPI');
   console.log('✓ Authenticated ₹0 YouPI session & confirmation OK:', zeroVer.data.order.id);
 
-  // 2. Authenticated Full-amount (₹14,450) YouPI session & confirm with "I Have Paid"
   const fullSess = await invokeApp('POST', '/api/payments/youpi/create-session', {
     amount: 14450,
     demoMode: false,
@@ -154,7 +152,6 @@ async function runTests() {
   assert.strictEqual(fullVer.data.order.amountPaid, 14450);
   console.log('✓ Authenticated full-amount (₹14,450) YouPI confirmation OK:', fullVer.data.order.id);
 
-  // 3. Verify Owner Portal endpoints IMMEDIATELY show both newly purchased orders!
   const ops = await invokeApp('GET', '/api/admin/operations');
   assert.strictEqual(ops.status, 200);
   assert.ok(Array.isArray(ops.data.orders) && ops.data.orders.length >= 2, 'Operations Hub must contain live purchased orders');
@@ -174,7 +171,6 @@ async function runTests() {
   assert.ok(reports.data.kpis.totalBookings >= 2);
   console.log('✓ Owner Portal APIs (operations, stats, inventory, reports) updated immediately!');
 
-  // 4. Verify frontend HTML/JS syntax & auth/sync wiring
   const html = fs.readFileSync(path.resolve(__dirname, '../../frontend/html/booking/checkout.html'), 'utf8');
   const js = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/booking/checkout.js'), 'utf8');
   const dashJs = fs.readFileSync(path.resolve(__dirname, '../../frontend/js/owner/dashboard.js'), 'utf8');

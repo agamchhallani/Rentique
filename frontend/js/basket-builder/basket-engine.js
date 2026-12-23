@@ -1,6 +1,3 @@
-/**
- * Basket Builder Engine: Natural Language Parser, Bundler & Pricing Recalculator
- */
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
         define(['./rentflow-catalog'], factory);

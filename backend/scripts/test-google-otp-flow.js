@@ -34,7 +34,6 @@ async function runTests() {
   console.log('🧪 TESTING GOOGLE AUTH: REGISTERED DIRECT LOGIN VS UNREGISTERED COMPULSORY OTP');
   console.log('================================================================\n');
 
-  // TEST 1: Registered Account Direct Login (partner@rentique.com)
   console.log('▶️ TEST 1: Registered Account Direct Google Login (partner@rentique.com)');
   const res1 = await request('POST', '/api/auth/google', {
     email: 'partner@rentique.com',
@@ -52,7 +51,6 @@ async function runTests() {
     console.error('❌ TEST 1 FAILED!\n');
   }
 
-  // TEST 2: Unregistered Account Attempt (newuser_testing_88@gmail.com)
   const testEmail = `newuser_testing_${Date.now()}@gmail.com`;
   console.log(`▶️ TEST 2: Unregistered Account Google Login (${testEmail})`);
   const res2 = await request('POST', '/api/auth/google', {
@@ -74,7 +72,6 @@ async function runTests() {
 
   const generatedOtp = res2.body.otpPreview;
 
-  // TEST 3: Invalid OTP Verification Check
   console.log('▶️ TEST 3: Submit Invalid OTP Code ("000000")');
   const res3 = await request('POST', '/api/auth/google/verify-otp', {
     email: testEmail,
@@ -89,7 +86,6 @@ async function runTests() {
     console.error('❌ TEST 3 FAILED!\n');
   }
 
-  // TEST 4: Valid OTP Verification Check
   console.log(`▶️ TEST 4: Submit Valid Compulsory OTP ("${generatedOtp}")`);
   const res4 = await request('POST', '/api/auth/google/verify-otp', {
     email: testEmail,
@@ -106,7 +102,6 @@ async function runTests() {
     console.error('❌ TEST 4 FAILED!\n');
   }
 
-  // TEST 5: Subsequent Direct Google Login with the NOW-REGISTERED User
   console.log(`▶️ TEST 5: Subsequent Direct Google Login with Verified Account (${testEmail})`);
   const res5 = await request('POST', '/api/auth/google', {
     email: testEmail,

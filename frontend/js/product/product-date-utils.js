@@ -1,6 +1,3 @@
-/**
- * Product Configurator Module: Device-Anchored Date Helpers & Conflict Detection
- */
 (function (root) {
     'use strict';
 

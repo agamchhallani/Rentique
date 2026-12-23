@@ -58,9 +58,6 @@ function computeFallbackAvailability(productId, startDate, endDate, requestedQty
   };
 }
 
-/**
- * Check equipment availability for a target date range including turnaround buffer
- */
 async function checkAvailability(productId, startDate, endDate, requestedQty = 1) {
   const parsedReqQty = parseInt(requestedQty, 10);
   requestedQty = Math.min(1000, Math.max(1, Number.isFinite(parsedReqQty) ? parsedReqQty : 1));
@@ -90,7 +87,6 @@ async function checkAvailability(productId, startDate, endDate, requestedQty = 1
     const end = new Date(endDate);
     const bufferEnd = addHours(end, bufferHours);
 
-    // 1. Find overlapping orders
     const conflictingOrders = await Order.find({
       'items.productId': product._id,
       status: { $in: ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
@@ -102,14 +98,12 @@ async function checkAvailability(productId, startDate, endDate, requestedQty = 1
       .flatMap(order => order.items.map(item => item.unitId))
       .filter(Boolean);
 
-    // 2. Count total physical units in fleet
     const totalUnits = await InventoryUnit.countDocuments({ productId: product._id });
     const maintenanceUnits = await InventoryUnit.countDocuments({
       productId: product._id,
       status: 'MAINTENANCE'
     });
 
-    // 3. Find available unblocked units
     const availableUnits = await InventoryUnit.find({
       productId: product._id,
       unitId: { $nin: occupiedUnitIds },
@@ -144,10 +138,6 @@ async function checkAvailability(productId, startDate, endDate, requestedQty = 1
   }
 }
 
-/**
- * Anti-overbooking concurrency locking reservation
- * Allocates physical serialized units atomically to an order
- */
 async function reserveUnitsWithConcurrency({
   productId,
   quantity,
@@ -162,7 +152,6 @@ async function reserveUnitsWithConcurrency({
   const bufferEnd = addHours(end, bufferHours);
   const qty = Number(quantity) || 1;
 
-  // 1. Fetch occupied units in overlapping date window
   const query = {
     'items.productId': productId,
     status: { $in: ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
@@ -178,7 +167,6 @@ async function reserveUnitsWithConcurrency({
     .flatMap(order => order.items.map(item => item.unitId))
     .filter(Boolean);
 
-  // 2. Find required available physical units
   const unitQuery = InventoryUnit.find({
     productId: productId,
     unitId: { $nin: occupiedUnitIds },
@@ -195,7 +183,6 @@ async function reserveUnitsWithConcurrency({
     throw error;
   }
 
-  // 3. Atomically lock assigned units
   const selectedUnitIds = availableUnits.map(u => u._id);
   const updateOp = InventoryUnit.updateMany(
     { _id: { $in: selectedUnitIds } },
@@ -210,9 +197,6 @@ async function reserveUnitsWithConcurrency({
   return availableUnits;
 }
 
-/**
- * Generates availability calendar blocks for a product over a 30-day window
- */
 async function getProductTimeline(productId, daysAhead = 30) {
   if (mongoose.connection.readyState !== 1) {
     return [];

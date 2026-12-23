@@ -25,9 +25,6 @@ const DEFAULT_FLEET = [
   { id: 'prod-6', sku: 'WTR-CANOE-005', name: 'Twin Cedar Strip Touring Canoes', category: 'Watercraft & Adventure', dailyRate: 5200 }
 ];
 
-/**
- * Intelligent fallback heuristic bundle builder when Gemini API key is absent or offline
- */
 function buildFallbackBasket(prompt, targetBudget = 15000, durationDays = 2, products = []) {
   const moreData = loadMoreDataKnowledge();
   const baseCatalog = (products && products.length > 0)
@@ -65,7 +62,6 @@ function buildFallbackBasket(prompt, targetBudget = 15000, durationDays = 2, pro
     }
   }
 
-  // If no items matched, pick top 2 catalog products fitting within budget
   if (selectedItems.length === 0 && catalog.length > 0) {
     for (const prod of catalog.slice(0, 2)) {
       const pid = String(prod._id || prod.id);
@@ -96,11 +92,8 @@ function buildFallbackBasket(prompt, targetBudget = 15000, durationDays = 2, pro
   };
 }
 
-/**
- * AI Rental Basket Builder using Google Gemini 1.5 Flash with live catalog grounding
- */
 async function buildBasketWithAI({ prompt, targetBudget = 15000, durationDays = 2 }) {
-  // Fetch active products for catalog grounding
+
   let products = [];
   try {
     if (Product.db && Product.db.readyState === 1) {
@@ -158,8 +151,7 @@ INSTRUCTIONS:
 
     const result = await generativeModel.generateContent(systemPrompt);
     const responseText = result.response.text().trim();
-    
-    // Clean potential markdown wrap
+
     const cleanedJson = responseText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
     const parsed = JSON.parse(cleanedJson);
 
@@ -176,9 +168,6 @@ INSTRUCTIONS:
   }
 }
 
-/**
- * Conversational AI Assistant grounded on catalog inventory
- */
 async function chatWithAssistant(userMessage, conversationHistory = []) {
   const moreData = loadMoreDataKnowledge();
   let products = [];

@@ -35,7 +35,6 @@ def main():
             report[name] = {"status": "NOT FOUND"}; print(f"{name}: NOT FOUND"); continue
         report[name], frames[name] = profile(p, kw)
         r = report[name]; print(f"{name}: {r['rows']} rows, {r['exact_duplicate_rows']} duplicate rows, missing: {r['missing_values']}")
-    # relationships between the three LL Bean-style files
     if {"productsclassified.csv", "productsfull.csv", "productsfull2.csv"} <= frames.keys():
         pc, p1, p2 = (frames[k] for k in ("productsclassified.csv", "productsfull.csv", "productsfull2.csv"))
         report["_relationships"] = {

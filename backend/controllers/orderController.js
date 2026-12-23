@@ -77,9 +77,6 @@ function mapCustomerOrder(raw) {
   };
 }
 
-/**
- * Customer Dashboard: Active rentals, past orders, and spend statistics
- */
 async function getCustomerDashboard(req, res, next) {
   try {
     const userId = req.user?._id || req.user?.userId;
@@ -111,7 +108,7 @@ async function getCustomerDashboard(req, res, next) {
     }
 
     if (!orders || orders.length === 0) {
-      // Demo rentals fallback for interactive showcase
+
       orders = [
         {
           _id: 'ord_demo_101',
@@ -223,9 +220,6 @@ function _isOrderOwner(req, order) {
   return false;
 }
 
-/**
- * Customer extends active rental by N additional days
- */
 async function extendOrder(req, res, next) {
   try {
     const { id } = req.params;
@@ -262,7 +256,6 @@ async function extendOrder(req, res, next) {
     const bufferHours = primaryItem?.productId?.maintenanceBufferHours || 4;
     const newBufferEnd = addHours(newEnd, bufferHours);
 
-    // Check availability for the extension period
     const availability = await checkAvailability(
       primaryItem.productId._id || primaryItem.productId,
       currentEnd,
@@ -278,7 +271,6 @@ async function extendOrder(req, res, next) {
       });
     }
 
-    // Calculate incremental daily cost
     const dailyRate = primaryItem.productId.dailyRate || 1000;
     const additionalFee = dailyRate * daysNum;
 
@@ -301,9 +293,6 @@ async function extendOrder(req, res, next) {
   }
 }
 
-/**
- * Stream signed rental contract agreement PDF
- */
 async function getOrderContract(req, res, next) {
   try {
     const { id } = req.params;
@@ -325,9 +314,6 @@ async function getOrderContract(req, res, next) {
   }
 }
 
-/**
- * Stream depot handover slip PDF
- */
 async function getOrderHandoverSlip(req, res, next) {
   try {
     const { id } = req.params;
@@ -349,9 +335,6 @@ async function getOrderHandoverSlip(req, res, next) {
   }
 }
 
-/**
- * Settle remaining rental balance for an order (MongoDB or in-memory store fallback)
- */
 async function payCustomerBalance(req, res, next) {
   try {
     const { id } = req.params;
@@ -390,9 +373,6 @@ async function payCustomerBalance(req, res, next) {
   }
 }
 
-/**
- * Settle accrued overdue penalty fee for an order
- */
 async function payCustomerLateFee(req, res, next) {
   try {
     const { id } = req.params;
@@ -424,9 +404,6 @@ async function payCustomerLateFee(req, res, next) {
   }
 }
 
-/**
- * Persist customer pre-return reminder lead-time preference
- */
 async function saveReminderLeadTime(req, res, next) {
   try {
     const days = Math.max(1, Math.min(7, parseInt(req.body?.leadTimeDays, 10) || 2));

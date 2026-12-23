@@ -1,15 +1,10 @@
 const { ZodError } = require('zod');
 
-/**
- * Validates request payload against a Zod schema
- * @param {import('zod').ZodSchema} schema 
- * @param {'body' | 'query' | 'params'} source 
- */
 function validate(schema, source = 'body') {
   return (req, res, next) => {
     try {
       const parsed = schema.parse(req[source]);
-      req[source] = parsed; // Assign cleaned and typed values
+      req[source] = parsed;
       next();
     } catch (error) {
       if (error instanceof ZodError) {

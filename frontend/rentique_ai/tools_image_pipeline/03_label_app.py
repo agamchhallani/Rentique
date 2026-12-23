@@ -85,7 +85,6 @@ async function apply(cat){
 load();
 </script></body></html>"""
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common.add_common_args(ap)
@@ -221,7 +220,6 @@ def main():
         print("\nStopped. Labels are in", paths.labels)
     finally:
         server.server_close()
-
 
 if __name__ == "__main__":
     main()

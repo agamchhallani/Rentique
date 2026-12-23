@@ -3,15 +3,10 @@ const path = require('path');
 const dotenv = require('dotenv');
 const logger = require('../utils/logger');
 
-// Load environment variables with fallback priority:
-// 1. ../../../API_KEYS_VAULT/.env
-// 2. ../../rentflow-secrets/.env
-// 3. ../.env
 dotenv.config({ path: path.resolve(__dirname, '../../../API_KEYS_VAULT/.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../rentflow-secrets/.env') });
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-// Safeguards: disable command buffering, strip unknown filter keys, and sanitize $-operators
 mongoose.set('bufferCommands', false);
 mongoose.set('strictQuery', true);
 mongoose.set('sanitizeFilter', true);

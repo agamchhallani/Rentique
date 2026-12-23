@@ -1,7 +1,3 @@
-/* ==========================================================================
-   Rentique • Shared Core Client Logic (Auth Modal, Navbar, Theme Toggle)
-   ========================================================================== */
-
 document.addEventListener('DOMContentLoaded', () => {
     if (window.RentiqueScriptInitialized) return;
     window.RentiqueScriptInitialized = true;
@@ -28,10 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button" class="modal-owner-mode-btn" id="modal-owner-mode-storefront" data-owner-mode="storefront" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(197, 161, 90, 0.28); background: transparent; color: var(--text-muted); font-size: 0.74rem; font-weight: 700; cursor: pointer;">🛍️ Storefront</button>
                     </div>
                 </div>
-                
+
                 <h2 id="auth-title" style="margin-bottom: 8px; font-size: 1.65rem; font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em;">Log in to Rentique</h2>
                 <p id="auth-subtitle" style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem;">Enter your email address to receive an instant OTP.</p>
-                
+
                 <div id="auth-step-1">
                     <input type="email" class="auth-input" id="auth-identifier" placeholder="Email Address (e.g., member@rentique.com)" autocomplete="username">
                     <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 6px;" id="login-continue">Continue →</button>
@@ -63,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input type="text" class="auth-input" id="auth-otp" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric" style="text-align: center; letter-spacing: 4px; font-size: 1.2rem; font-weight: 700;">
                     <div id="auth-otp-feedback" style="display: none; font-size: 0.8rem; color: #ef4444; margin: 4px 0 8px;"></div>
                     <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 8px;" id="login-submit">Verify & Login</button>
-                    
+
                     <p style="margin-top: 15px; font-size: 0.85rem; color: var(--text-muted);">
                         Didn't receive code? <span id="resend-otp-btn" style="color: var(--gold-600); cursor: pointer; font-weight: 600; text-decoration: underline;">Resend</span>
                     </p>
@@ -168,7 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const href = (link.getAttribute('href') || '').toLowerCase();
             const text = link.innerText.trim().toLowerCase();
 
-            // Operations, Demand Radar, and Owner Portal are strictly for owner/seller after login
             if (href.includes('dashboard') || text.includes('owner portal') ||
                 href.includes('demand-radar') || text.includes('demand radar') ||
                 href.includes('admin') || text.includes('operations')) {
@@ -351,7 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         updateNavbarAuthStatus();
 
-                        // If user is currently on an owner-only or restricted page, redirect to index
                         const currentPath = window.location.pathname.toLowerCase();
                         if (currentPath.includes('dashboard') || currentPath.includes('demand-radar') || currentPath.includes('admin')) {
                             window.location.href = 'index.html';

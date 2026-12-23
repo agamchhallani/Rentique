@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="/css/booking/my-rentals.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
+
     <nav class="navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -49,10 +49,8 @@
         </div>
     </nav>
 
-    <!-- Main Content Section -->
     <main class="content-section" style="padding: 2.5rem 6% 6rem; min-height: 85vh; max-width: 1250px; margin: 0 auto;">
-        
-        <!-- Section Header -->
+
         <div class="section-header" style="margin-bottom: 2rem;">
             <span class="section-tag">Customer Workspace • Portal</span>
             <h1 class="section-title">My Rentals</h1>
@@ -61,7 +59,6 @@
             </p>
         </div>
 
-        <!-- 1. Summary Cards Row -->
         <div class="rentals-summary-grid">
             <div class="mockup-stat" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 18px; text-align: left; box-shadow: var(--shadow-sm);">
                 <span style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Active Rentals</span>
@@ -88,7 +85,6 @@
             </div>
         </div>
 
-        <!-- 8. Return Reminders Preferences Card -->
         <div class="dashboard-mockup" style="margin-bottom: 2rem; padding: 18px 24px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -110,10 +106,8 @@
             <div id="reminder-feedback" style="display: none; margin-top: 10px; font-size: 0.78rem; color: #10b981; font-weight: 600;"></div>
         </div>
 
-        <!-- 2. Rental Filters, Search & Sorting Bar -->
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
-            
-            <!-- Filter Pills -->
+
             <div class="category-pills" style="margin-bottom: 0; justify-content: flex-start;">
                 <button class="cat-pill active filter-tab" data-filter="all">All Rentals</button>
                 <button class="cat-pill filter-tab" data-filter="CONFIRMED">Reserved</button>
@@ -122,7 +116,6 @@
                 <button class="cat-pill filter-tab" data-filter="OVERDUE">Overdue / Delayed</button>
             </div>
 
-            <!-- Search and Sort Controls -->
             <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1; justify-content: flex-end; min-width: 280px;">
                 <input type="text" id="rental-search-input" class="auth-input" placeholder="Search by Order ID or Product..." style="padding: 8px 14px; margin-bottom: 0; max-width: 260px; font-size: 0.85rem;">
                 <select id="rental-sort-select" class="auth-input" style="padding: 8px 14px; margin-bottom: 0; width: auto; font-size: 0.85rem; cursor: pointer;">
@@ -133,14 +126,12 @@
             </div>
         </div>
 
-        <!-- 9. Loading State -->
         <div id="rentals-loading" style="text-align: center; padding: 60px 20px;">
             <div style="font-size: 2.2rem; margin-bottom: 12px; animation: pulseGlow 1.5s infinite alternate;">✨</div>
             <h3 style="font-size: 1.3rem; font-weight: 800;">Retrieving Active Rentals & Handover Passes...</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Syncing lifecycle states with fleet dispatch bay.</p>
         </div>
 
-        <!-- 9. Empty State -->
         <div id="rentals-empty" style="display: none; text-align: center; padding: 70px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
             <div style="font-size: 2.8rem; margin-bottom: 12px;">📦</div>
             <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 6px;">No Rentals Found</h3>
@@ -150,12 +141,10 @@
             <a href="products.html" class="btn btn-primary">Browse Rental Fleet</a>
         </div>
 
-        <!-- 3. RENTAL ORDERS LIST CONTAINER -->
         <div id="rentals-list-container">
-            <!-- Populated Dynamically via JS -->
+
         </div>
 
-        <!-- 6. Document Viewer Modal -->
         <div id="doc-modal-overlay" class="modal-overlay">
             <div class="auth-modal" style="max-width: 640px; text-align: left;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -168,9 +157,8 @@
                     Cryptographically authenticated legal document stored on fleet ledger.
                 </p>
 
-                <!-- Document Preview Scroll Box -->
                 <div id="doc-modal-content" style="background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 18px; max-height: 280px; overflow-y: auto; font-size: 0.85rem; line-height: 1.6; color: var(--text-main); font-family: monospace;">
-                    <!-- Populated dynamically -->
+
                 </div>
 
                 <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end;">
@@ -180,7 +168,6 @@
             </div>
         </div>
 
-        <!-- 10. Bottom Navigation Bar -->
         <div style="margin-top: 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
             <a href="products.html" class="btn btn-secondary">
                 ← Continue Browsing Fleet
@@ -194,7 +181,6 @@
 
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -246,11 +232,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Core Script for Auth Modal & Theme Toggle -->
-<!-- My Rentals Portal Logic -->
-
-
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

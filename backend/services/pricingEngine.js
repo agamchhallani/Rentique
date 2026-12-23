@@ -3,10 +3,6 @@ const Pricelist = require('../models/Pricelist');
 const DiscountRule = require('../models/DiscountRule');
 const logger = require('../utils/logger');
 
-/**
- * RentFlow Core Pricing Engine
- */
-
 const DEFAULT_DURATION_TIERS = [
   { minDays: 1, maxDays: 2, discountPercent: 0, label: 'Standard Daily Rate' },
   { minDays: 3, maxDays: 6, discountPercent: 10, label: '3-6 Days Tier (10% Off)' },
@@ -16,13 +12,10 @@ const DEFAULT_DURATION_TIERS = [
 
 const SEGMENT_DISCOUNTS = {
   Standard: 0,
-  VIP: 10,       // 10% VIP Member markdown
-  Corporate: 15  // 15% Corporate fleet rate sheet
+  VIP: 10,
+  Corporate: 15
 };
 
-/**
- * Calculates optimal base rental price using multi-unit time rates
- */
 function calculateBaseRental(product, durationDays, durationHours) {
   if (!product || typeof product !== 'object') return 0;
   const dailyRate = Math.max(0, Number(product.dailyRate) || 0);
@@ -53,9 +46,6 @@ function calculateBaseRental(product, durationDays, durationHours) {
   return durationDays * dailyRate;
 }
 
-/**
- * Evaluates duration tier markdown percentage
- */
 function getDurationTierDiscount(durationDays, customRules = null) {
   const tiers = (customRules && customRules.length > 0) ? customRules : DEFAULT_DURATION_TIERS;
   for (const tier of tiers) {
@@ -69,17 +59,6 @@ function getDurationTierDiscount(durationDays, customRules = null) {
   return { percent: 0, label: 'Standard Rate' };
 }
 
-/**
- * Main pricing calculation method
- * @param {Object} params
- * @param {Object} params.product - Product document or object
- * @param {Date|string} params.startDate
- * @param {Date|string} params.endDate
- * @param {number} [params.quantity=1]
- * @param {string} [params.customerSegment='Standard']
- * @param {Array} [params.selectedAccessories=[]]
- * @param {string} [params.promoCode=null]
- */
 async function calculatePrice({
   product,
   startDate,
@@ -179,16 +158,14 @@ async function calculatePrice({
   }
 
   const totalDiscounts = durationDiscountAmount + segmentDiscountAmount + ruleDiscountAmount;
-  const maxAllowedDiscount = Math.round(subtotalBeforeDiscounts * 0.40); // 40% cap
+  const maxAllowedDiscount = Math.round(subtotalBeforeDiscounts * 0.40);
   const cappedDiscounts = Math.min(totalDiscounts, maxAllowedDiscount);
 
   const netRentalFee = Math.max(0, subtotalBeforeDiscounts - cappedDiscounts);
 
-  // 7. Security Deposit (Held in escrow, refundable)
-  // Corporate segments with master agreements may have waived security deposits
   let securityDepositPerUnit = Number(product.securityDeposit) || 0;
   if (customerSegment === 'Corporate') {
-    securityDepositPerUnit = 0; // Corporate MSA waiver
+    securityDepositPerUnit = 0;
   }
   const totalSecurityDeposit = securityDepositPerUnit * qty;
 

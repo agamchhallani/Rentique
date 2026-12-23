@@ -1,6 +1,3 @@
-/**
- * Owner Inventory Module: Calendar Gantt Engine & Allocation Inspector
- */
 function renderGanttGrid() {
     const root = document.getElementById('gantt-grid-root');
     if (!root) return;

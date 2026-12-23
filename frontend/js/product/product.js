@@ -13,7 +13,7 @@ async function initProductPage() {
             let product = null;
             let currentBillingPeriod = 'daily';
             let selectedQuantity = 1;
-            let selectedAccessories = {}; // { accessoryId: quantity }
+            let selectedAccessories = {};
             let calCurrentMonth = new Date().getMonth();
             let calCurrentYear = new Date().getFullYear();
 
@@ -22,7 +22,7 @@ async function initProductPage() {
                 if (!res.ok) throw new Error("Product not found");
                 product = await res.json();
             } catch (err) {
-                // If single endpoint failed, fallback to all products
+
                 try {
                     const allRes = await fetch('/api/products');
                     if (allRes.ok) {
@@ -37,11 +37,10 @@ async function initProductPage() {
                 }
             }
 
-            // Resilient Client-Side Catalog Fallback
             const catSource = window.RentiqueCatalog || window.RentFlowCatalog;
             if (!product && catSource) {
-                const list = (catSource.rawProducts && catSource.rawProducts.length) 
-                    ? catSource.rawProducts 
+                const list = (catSource.rawProducts && catSource.rawProducts.length)
+                    ? catSource.rawProducts
                     : (typeof catSource.getAllProductsSync === 'function' ? catSource.getAllProductsSync() : []);
                 product = list.find(p => String(p.id) === String(productId) || String(p._id) === String(productId)) || list[0];
             }
@@ -76,7 +75,7 @@ async function initProductPage() {
             const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg') : (u || ''));
 
             const galleryImages = (product.gallery && product.gallery.length > 0)
-                ? product.gallery 
+                ? product.gallery
                 : [product.imageUrl || 'https://cdn.21st.dev/assets/mirror/31/31ee902b46038d690f949a8be82c4b5673d554eac7456974c04950d78b4efe3d.jpg'];
 
             const mainImg = document.getElementById('main-product-img');
@@ -248,7 +247,7 @@ async function initProductPage() {
             endDateInput.value = toDateInputValue(initEnd);
             endDateInput.min = toDateInputValue(initStart);
 
-            let calendarSelectionState = 'idle'; // 'idle' or 'pending_end'
+            let calendarSelectionState = 'idle';
             let calendarPendingStart = null;
 
             function updateDurationUI() {
@@ -384,7 +383,6 @@ async function initProductPage() {
                 const targetCard = document.getElementById(`tier-${period}-card`);
                 if (targetCard) targetCard.classList.add('active');
 
-                // 3. Update sidebar unit rate and billing unit text (never alter user's booking dates)
                 let rate = (product && product.dailyRate) ? product.dailyRate : 3500;
                 let sub = 'per day';
                 if (period === 'weekly') {
@@ -508,8 +506,8 @@ async function initProductPage() {
                 const diffMs = endDateTime - startDateTime;
                 const diffHours = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
                 const diffDays = Math.max(1, Math.ceil(diffHours / 24));
-                
-                document.getElementById('calculated-duration-badge').innerText = 
+
+                document.getElementById('calculated-duration-badge').innerText =
                     `${diffDays} Day${diffDays > 1 ? 's' : ''} (${diffHours} Hours)`;
 
                 updateDurationUI();
@@ -551,14 +549,13 @@ async function initProductPage() {
                     }
                 });
 
-                // Security Deposit
                 const unitDeposit = product.securityDeposit || 5000;
                 const totalDeposit = unitDeposit * selectedQuantity;
 
                 const netRentalTotal = discountedBase + accessoriesSubtotal;
                 const grandTotal = netRentalTotal + totalDeposit;
 
-                document.getElementById('breakdown-base-label').innerText = 
+                document.getElementById('breakdown-base-label').innerText =
                     `Base Equipment (${selectedQuantity} Unit${selectedQuantity > 1 ? 's' : ''} × ${diffDays} Days)`;
                 document.getElementById('breakdown-base-val').innerText = `₹${baseRental.toLocaleString()}`;
 
@@ -704,7 +701,7 @@ async function initProductPage() {
                             }
                             cell.classList.add('range-conflict');
                             setTimeout(() => cell.classList.remove('range-conflict'), 700);
-                            return; // REJECT SELECTION
+                            return;
                         }
 
                         if (calendarSelectionState === 'idle') {
@@ -750,7 +747,7 @@ async function initProductPage() {
                                         c.classList.add('range-conflict');
                                         setTimeout(() => c.classList.remove('range-conflict'), 800);
                                     });
-                                    return; // REJECT SELECTION
+                                    return;
                                 }
 
                                 endDateInput.value = toDateInputValue(picked);
@@ -892,16 +889,16 @@ async function initProductPage() {
                 const diffDays = Math.max(1, Math.ceil((new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24)));
 
                 document.getElementById('modal-product-title').innerText = product.name;
-                document.getElementById('modal-dates-display').innerText = 
+                document.getElementById('modal-dates-display').innerText =
                     `Rental Period: ${s} to ${e} (${diffDays} Days)`;
-                document.getElementById('modal-units-display').innerText = 
+                document.getElementById('modal-units-display').innerText =
                     `Reserved Units: ${selectedQuantity} • Category: ${product.category}`;
-                
-                document.getElementById('modal-rental-subtotal').innerText = 
+
+                document.getElementById('modal-rental-subtotal').innerText =
                     document.getElementById('breakdown-rental-subtotal').innerText;
-                document.getElementById('modal-deposit').innerText = 
+                document.getElementById('modal-deposit').innerText =
                     document.getElementById('breakdown-deposit-val').innerText;
-                document.getElementById('modal-total').innerText = 
+                document.getElementById('modal-total').innerText =
                     document.getElementById('breakdown-grand-total').innerText;
 
                 sessionStorage.setItem('rentflow_active_quotation', JSON.stringify({

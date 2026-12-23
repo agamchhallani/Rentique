@@ -14,14 +14,14 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
         rel="stylesheet">
-    <!-- Google Identity Services (GIS) API -->
+
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="stylesheet" href="/css/core/common.css">
     <link rel="stylesheet" href="/css/auth/login.css">
 </head>
 
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
+
     <nav class="navbar" id="main-navbar">
         <a href="index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -63,7 +63,6 @@
         </div>
     </nav>
 
-    <!-- Main Login Content -->
     <main class="auth-page-wrapper">
         <div class="auth-container-card">
             <div class="auth-header-brand">
@@ -98,7 +97,6 @@
             <div id="auth-error-banner" class="auth-error-banner"></div>
             <div id="auth-success-banner" class="auth-success-banner"></div>
 
-            <!-- Direct Google Sign-In Action -->
             <div class="google-auth-section"
                 style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
                 <div id="g_id_signin_direct"
@@ -176,7 +174,6 @@
         </div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-grid">
             <div class="footer-col brand-col">
@@ -233,7 +230,6 @@
         </div>
     </footer>
 
-    <!-- Official Google Authentication Modal with Compulsory OTP Verification -->
     <div id="google-direct-modal" class="google-chooser-overlay" onclick="closeGoogleDirectModal(event)">
         <div class="google-chooser-card" onclick="event.stopPropagation()">
             <div style="position: absolute; top: 16px; right: 16px; cursor: pointer; font-size: 1.25rem; color: var(--text-muted); line-height: 1; padding: 4px;"
@@ -257,7 +253,6 @@
                     browser's Google account to continue to Rentique</p>
             </div>
 
-            <!-- In-Modal Alerts -->
             <div id="google-modal-error"
                 style="display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #dc2626; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 1rem; line-height: 1.4;">
             </div>
@@ -265,7 +260,6 @@
                 style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #059669; border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 1rem; line-height: 1.4;">
             </div>
 
-            <!-- STEP 1: Google Email Entry Form -->
             <div id="google-step-email">
                 <form id="google-direct-form" onsubmit="event.preventDefault(); submitCustomGoogleAccount();"
                     style="margin-top: 1rem;">
@@ -289,7 +283,6 @@
                 </div>
             </div>
 
-            <!-- STEP 2: Compulsory 6-digit OTP Verification Form -->
             <div id="google-step-otp" style="display: none; margin-top: 0.75rem;">
                 <div
                     style="background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.28); border-radius: 12px; padding: 10px 14px; margin-bottom: 1.25rem; text-align: center;">
@@ -330,7 +323,6 @@
         </div>
     </div>
 
-    <!-- Forgot / Reset Password via OTP Modal -->
     <div id="forgot-password-modal" class="google-chooser-overlay" onclick="closeForgotPasswordModal(event)">
         <div class="google-chooser-card" onclick="event.stopPropagation()">
             <div style="position: absolute; top: 16px; right: 16px; cursor: pointer; font-size: 1.25rem; color: var(--text-muted); line-height: 1; padding: 4px;"
@@ -366,8 +358,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Scripts -->
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

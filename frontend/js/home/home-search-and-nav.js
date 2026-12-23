@@ -1,6 +1,3 @@
-/**
- * Home Module: Search, Trending Chips, Bento Pricing Slider & Nav Counts
- */
 document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('search-btn');
     const searchInput = document.getElementById('ai-search');

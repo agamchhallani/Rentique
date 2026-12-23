@@ -3,11 +3,6 @@ const fs = require('fs');
 const path = require('path');
 const logger = require('../utils/logger');
 
-/**
- * Generates a dynamic rental contract agreement PDF with embedded canvas signature
- * @param {Object} order - Confirmed order object with items and pricing
- * @returns {Promise<Buffer>} - Buffer of the generated PDF
- */
 function generateRentalContract(order) {
   return new Promise((resolve, reject) => {
     try {
@@ -17,19 +12,16 @@ function generateRentalContract(order) {
       doc.on('data', chunk => buffers.push(chunk));
       doc.on('end', () => resolve(Buffer.concat(buffers)));
 
-      // --- Header ---
       doc.rect(40, 40, 515, 60).fill('#0f172a');
       doc.fillColor('#ffffff').fontSize(20).text('RENTFLOW LUXE', 55, 52, { characterSpacing: 2 });
       doc.fontSize(10).fillColor('#94a3b8').text('MASTER RENTAL AGREEMENT & EQUIPMENT LEASE', 55, 78);
 
-      // --- Document Meta ---
       doc.fillColor('#1e293b').fontSize(12).font('Helvetica-Bold');
       doc.text(`Contract No: ${order.orderNumber || 'ORD-PREVIEW'}`, 40, 120);
       doc.font('Helvetica').fontSize(10).fillColor('#64748b');
       doc.text(`Generated: ${new Date().toLocaleDateString('en-IN', { dateStyle: 'full' })}`, 40, 136);
       doc.text(`Booking Status: ${order.status || 'RESERVED'}`, 40, 150);
 
-      // --- Customer Details ---
       doc.rect(40, 175, 515, 60).fill('#f8fafc');
       doc.fillColor('#0f172a').font('Helvetica-Bold').fontSize(10).text('LESSEE / CUSTOMER DETAILS', 55, 185);
       doc.font('Helvetica').fontSize(9).fillColor('#334155');
@@ -39,14 +31,12 @@ function generateRentalContract(order) {
       doc.text(`Phone: ${cust.phone || 'N/A'}`, 320, 202);
       doc.text(`Payment Option: ${order.paymentOption || 'FULL_UPFRONT'}`, 320, 216);
 
-      // --- Rental Window ---
       doc.rect(40, 245, 515, 45).fill('#f1f5f9');
       doc.fillColor('#0f172a').font('Helvetica-Bold').fontSize(10).text('RESERVATION WINDOW', 55, 255);
       doc.font('Helvetica').fontSize(9).fillColor('#334155');
       doc.text(`Start Date: ${new Date(order.startDate).toLocaleString('en-IN')}`, 55, 270);
       doc.text(`Return Deadline: ${new Date(order.endDate).toLocaleString('en-IN')}`, 320, 270);
 
-      // --- Equipment Table Header ---
       let y = 305;
       doc.rect(40, y, 515, 22).fill('#334155');
       doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(9);
@@ -55,7 +45,6 @@ function generateRentalContract(order) {
       doc.text('QTY', 420, y + 6);
       doc.text('AMOUNT', 480, y + 6);
 
-      // --- Equipment Items ---
       y += 24;
       doc.font('Helvetica').fontSize(9).fillColor('#1e293b');
       if (order.items && order.items.length > 0) {
@@ -70,7 +59,6 @@ function generateRentalContract(order) {
         }
       }
 
-      // --- Financial Breakdown Ledger ---
       y = Math.max(y + 15, 430);
       doc.rect(320, y, 235, 110).fill('#f8fafc');
       doc.fillColor('#0f172a').font('Helvetica-Bold').fontSize(10).text('FINANCIAL SUMMARY', 335, y + 10);
@@ -91,7 +79,6 @@ function generateRentalContract(order) {
       doc.text('Total Agreement Value:', 335, y + 84);
       doc.text(`₹${(pricing.totalAmount || 0).toLocaleString('en-IN')}`, 470, y + 84, { align: 'right', width: 75 });
 
-      // --- Legal Terms & Conditions ---
       y += 125;
       doc.fontSize(8).fillColor('#64748b').font('Helvetica-Bold').text('CONDITIONS OF RENTAL & ESCROW AGREEMENT:', 40, y);
       doc.font('Helvetica').fontSize(7.5).fillColor('#64748b');
@@ -99,7 +86,6 @@ function generateRentalContract(order) {
       doc.text('2. Security deposit will be refunded within 24 hours of return inspection, less any accrued late fees (15%/day) or damage deductions.', 40, y + 23);
       doc.text('3. A mandatory 4-hour maintenance turnaround buffer is enforced post-return for inspection, cleaning, and diagnostics.', 40, y + 34);
 
-      // --- Signature Block ---
       y += 55;
       doc.rect(40, y, 240, 75).stroke('#cbd5e1');
       doc.fillColor('#334155').fontSize(8).font('Helvetica-Bold').text('LESSEE DIGITAL SIGNATURE', 48, y + 8);
@@ -133,9 +119,6 @@ function generateRentalContract(order) {
   });
 }
 
-/**
- * Generates a 1-page Depot Handover Slip for physical pickup / return
- */
 function generateHandoverSlip(order, type = 'PICKUP') {
   return new Promise((resolve, reject) => {
     try {

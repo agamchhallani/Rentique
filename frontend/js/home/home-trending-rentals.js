@@ -1,6 +1,3 @@
-/**
- * Home Module: Trending Equipment Rentals & Schema.org ItemList SEO
- */
 document.addEventListener('DOMContentLoaded', () => {
     const catalog = window.RentiqueCatalog || window.RentFlowCatalog;
     const trendingGrid = document.getElementById('trending-products-grid');
@@ -50,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }).join('');
 
-    // Inject Schema.org ItemList JSON-LD for Trending Rentals SEO
     if (trending.length > 0 && typeof document !== 'undefined') {
         let ld = document.getElementById('rentique-trending-ld');
         if (!ld) {

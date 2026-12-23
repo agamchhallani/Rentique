@@ -1,14 +1,12 @@
-// Global State
         let inventoryState = {
             products: [],
             summary: {},
             categories: [],
             calendarTimeline: [],
-            activeView: 'LIST', // 'LIST' or 'CALENDAR'
-            ganttStartOffset: 0 // day offset for calendar navigation
+            activeView: 'LIST',
+            ganttStartOffset: 0
         };
 
-        // Date bounds helper (Always anchored to live device date)
         const BASE_DATE = new Date();
         BASE_DATE.setHours(0, 0, 0, 0);
 
@@ -21,7 +19,6 @@
             await fetchCalendarData();
         });
 
-        // Fetch Main Inventory
         async function fetchInventoryData() {
             try {
                 const res = await fetch('/api/admin/inventory');
@@ -48,7 +45,6 @@
             }
         }
 
-        // Fetch Calendar Timeline
         async function fetchCalendarData() {
             try {
                 const res = await fetch('/api/admin/inventory/calendar');
@@ -65,7 +61,6 @@
             }
         }
 
-        // Render Summary Overview Cards
         function renderSummaryMetrics() {
             const s = inventoryState.summary;
             document.getElementById('stat-total-products').innerText = s.totalProducts || 0;
@@ -76,7 +71,6 @@
             document.getElementById('stat-overdue-units').innerText = s.overdueUnits || 0;
         }
 
-        // Populate Category Filter Dropdown
         function populateCategoryDropdown() {
             const sel = document.getElementById('filter-category');
             sel.innerHTML = '<option value="ALL">All Categories</option>';
@@ -88,13 +82,9 @@
             });
         }
 
-// Table, filter, Gantt calendar, modal CRUD, and CSV export handlers live in:
-// /js/owner/inventory-table.js, /js/owner/inventory-gantt.js, /js/owner/inventory-modals.js
-
 if (typeof window !== 'undefined' && window.RentiqueOwnerSync) {
     window.RentiqueOwnerSync.onOrderUpdate(async function () {
         if (typeof fetchInventoryData === 'function') await fetchInventoryData();
         if (typeof fetchCalendarData === 'function') await fetchCalendarData();
     });
 }
-

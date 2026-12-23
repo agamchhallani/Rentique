@@ -3,15 +3,11 @@ const PDFDocument = require('pdfkit');
 const { Parser } = require('json2csv');
 const logger = require('../utils/logger');
 
-/**
- * Generates formatted multi-tab Excel spreadsheet (.xlsx)
- */
 async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'RentFlow Operations';
   workbook.created = new Date();
 
-  // Tab 1: Orders & Bookings
   const orderSheet = workbook.addWorksheet('Rental Orders', {
     views: [{ state: 'frozen', ySplit: 1 }]
   });
@@ -28,7 +24,6 @@ async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
     { header: 'Balance Due (INR)', key: 'balanceDue', width: 18 }
   ];
 
-  // Header style
   orderSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
   orderSheet.getRow(1).fill = {
     type: 'pattern',
@@ -61,7 +56,6 @@ async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
     });
   });
 
-  // Tab 2: Fleet Utilization
   const fleetSheet = workbook.addWorksheet('Fleet Inventory');
   fleetSheet.columns = [
     { header: 'SKU', key: 'sku', width: 16 },
@@ -94,9 +88,6 @@ async function generateExcelReport({ orders = [], products = [], kpis = {} }) {
   return buffer;
 }
 
-/**
- * Generates Executive Summary PDF Report
- */
 function generatePdfReport({ orders = [], products = [], kpis = {} }) {
   return new Promise((resolve, reject) => {
     try {
@@ -106,12 +97,10 @@ function generatePdfReport({ orders = [], products = [], kpis = {} }) {
       doc.on('data', chunk => buffers.push(chunk));
       doc.on('end', () => resolve(Buffer.concat(buffers)));
 
-      // Header Banner
       doc.rect(40, 40, 515, 60).fill('#0f172a');
       doc.fillColor('#ffffff').fontSize(18).font('Helvetica-Bold').text('RENTFLOW EXECUTIVE OPERATIONS REPORT', 55, 52);
       doc.fontSize(10).font('Helvetica').fillColor('#94a3b8').text(`Period: Last 30 Days • Generated: ${new Date().toLocaleDateString('en-IN')}`, 55, 76);
 
-      // KPI Cards
       let y = 125;
       const kpiData = [
         { label: 'Total Revenue', val: `₹${(kpis.totalRevenue || 0).toLocaleString('en-IN')}` },
@@ -128,7 +117,6 @@ function generatePdfReport({ orders = [], products = [], kpis = {} }) {
         doc.fillColor('#0f172a').fontSize(14).font('Helvetica-Bold').text(kpi.val, x + 10, y + 26);
       });
 
-      // Recent Orders Table
       y = 210;
       doc.fontSize(12).font('Helvetica-Bold').fillColor('#0f172a').text('RECENT BOOKINGS & ESCROW BALANCES', 40, y);
       y += 20;
@@ -167,9 +155,6 @@ function _csvSafe(v) {
   return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
 }
 
-/**
- * Generates RFC-4180 CSV export
- */
 function generateCsvReport(orders = []) {
   const fields = [
     { label: 'Order Number', value: row => _csvSafe(row?.orderNumber) },

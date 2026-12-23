@@ -1,6 +1,3 @@
-/**
- * Owner Pricelists Module: Real-Time Rental Pricing Calculator & Tier Optimizer
- */
 function populateCalculatorProducts() {
     const sel = document.getElementById('calc-product');
     if (!sel) return;

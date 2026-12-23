@@ -5,7 +5,6 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 
-// Load Secrets with priority: API_KEYS_VAULT/.env -> backend/.env
 const vaultEnvPath = path.resolve(__dirname, '../../API_KEYS_VAULT/.env');
 const localEnvPath = path.resolve(__dirname, '.env');
 if (fs.existsSync(vaultEnvPath)) dotenv.config({ path: vaultEnvPath });
@@ -19,7 +18,6 @@ const { generalLimiter } = require('./middleware/rateLimiter');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { mongoSanitizeMiddleware } = require('./middleware/mongoGuard');
 
-// Modular Route Groups
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
@@ -83,7 +81,6 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(mongoSanitizeMiddleware);
 app.use('/api', generalLimiter);
 
-// REST API Routes
 app.use('/api', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api', productRoutes);
@@ -96,7 +93,6 @@ app.use('/api/admin/inventory', inventoryRoutes);
 app.use('/api/admin/reports', reportRoutes);
 app.use('/api', aiRoutes);
 
-// Frontend Static Assets & Page Routes
 let frontendPath = path.resolve(__dirname, '../frontend');
 if (!fs.existsSync(frontendPath)) {
   frontendPath = path.resolve(__dirname, '../../frontend');

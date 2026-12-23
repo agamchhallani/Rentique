@@ -1,11 +1,9 @@
-// Global Reports State
         let reportsData = null;
         let activePeriod = '30days';
         let revenueChartInstance = null;
         let segmentChartInstance = null;
         let utilizationChartInstance = null;
 
-        // Initialize on DOM load
         document.addEventListener('DOMContentLoaded', () => {
             const today = new Date();
             const weekAgo = new Date(today);
@@ -20,7 +18,6 @@
             fetchReports();
         });
 
-        // Theme Toggle Support
         function initThemeToggle() {
             const btn = document.getElementById('theme-toggle');
             if (!btn) return;
@@ -33,11 +30,10 @@
                 const isDark = document.body.classList.contains('dark-theme');
                 btn.innerText = isDark ? '🌙' : '☀️';
                 localStorage.setItem('rentflow_theme', isDark ? 'dark' : 'light');
-                renderCharts(); // Re-render charts with updated theme colors
+                renderCharts();
             });
         }
 
-        // Period Selection
         function selectPeriod(period, btnEl) {
             activePeriod = period;
             document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
@@ -80,7 +76,6 @@
             fetchReports();
         }
 
-        // Main Fetch Controller
         async function fetchReports() {
             const cat = document.getElementById('filter-category').value;
             const seg = document.getElementById('filter-segment').value;
@@ -112,7 +107,6 @@
             }
         }
 
-        // 1. KPI Cards
         function renderKpiCards(k) {
             if (!k) return;
             document.getElementById('kpi-revenue').innerText = '₹' + (k.totalRevenue || 0).toLocaleString();
@@ -131,9 +125,6 @@
                 document.getElementById('kpi-overdue-trend').innerText = k.trends.overdue.value + ' ↓';
             }
         }
-
-        // Chart rendering, tables, utilization breakdown & export handlers live in:
-        // /js/owner/reports-charts.js, /js/owner/reports-tables-export.js
 
         if (typeof window !== 'undefined' && window.RentiqueOwnerSync) {
             window.RentiqueOwnerSync.onOrderUpdate(function () {

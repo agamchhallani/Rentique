@@ -1,6 +1,3 @@
-/**
- * Partner Listing Module: AI Category Classification & Escaping Helpers
- */
 (function (root) {
     'use strict';
 

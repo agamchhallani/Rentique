@@ -7,20 +7,17 @@ const logger = require('../utils/logger');
 function initSchedulers() {
   logger.info('⏰ Initializing RentFlow Background Task Schedulers...');
 
-  // 1. Pre-Return Reminder Job: Runs every 30 minutes
   cron.schedule('*/30 * * * *', async () => {
     logger.debug('[Cron] Running Pre-Return Reminder Job...');
     await runReturnReminderJob();
   });
 
-  // 2. Overdue Fee & Alert Job: Runs every hour (and every 15 mins in dev)
   const overdueCronExpr = process.env.NODE_ENV === 'development' ? '*/15 * * * *' : '0 * * * *';
   cron.schedule(overdueCronExpr, async () => {
     logger.debug('[Cron] Running Overdue Fee Calculation Job...');
     await runOverdueFeeJob();
   });
 
-  // 3. Maintenance Buffer Auto-Release: Runs every 15 minutes
   cron.schedule('*/15 * * * *', async () => {
     logger.debug('[Cron] Running Turnaround Buffer Auto-Release Job...');
     await runBufferReleaseJob();

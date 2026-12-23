@@ -26,14 +26,12 @@ import common
 
 Image.MAX_IMAGE_PIXELS = None  # your own trusted photos; avoid false 'too large' errors
 
-
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
-
 
 def dhash(img):
     """64-bit 'difference hash': a tiny fingerprint of how an image looks."""
@@ -43,7 +41,6 @@ def dhash(img):
         for c in range(8):
             bits = (bits << 1) | (1 if g[r * 9 + c] > g[r * 9 + c + 1] else 0)
     return bits
-
 
 def inspect_image(path):
     info = {"w": "", "h": "", "fmt": "", "err": "", "dhash": None}
@@ -62,14 +59,12 @@ def inspect_image(path):
         info["dhash"] = None
     return info
 
-
 def is_inside(path, folder):
     try:
         Path(path).resolve().relative_to(folder)
         return True
     except ValueError:
         return False
-
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -94,7 +89,6 @@ def main():
         print("NOTE: the workspace is inside your image folder. It will be skipped while scanning, "
               "but keeping it elsewhere is tidier.")
 
-    # ---- 1. find files ------------------------------------------------------
     found, ignored = [], Counter()
     for root, dirs, files in os.walk(images_dir):
         dirs[:] = [d for d in dirs if not is_inside(Path(root) / d, paths.ws)]
@@ -109,7 +103,6 @@ def main():
 
     old_labels = common.load_labels(paths)
 
-    # ---- 2. inspect each file ----------------------------------------------
     rows, used_ids, t0 = [], set(), time.time()
     for n, p in enumerate(found, 1):
         rel = p.relative_to(images_dir).as_posix()
@@ -136,7 +129,6 @@ def main():
             print(f"  {n}/{len(found)}  ({time.time() - t0:.0f}s)", end="\r")
     print()
 
-    # ---- 3. exact duplicates -----------------------------------------------
     by_hash = defaultdict(list)
     for r in rows:
         if r["scan_status"] == "ok":
@@ -147,7 +139,6 @@ def main():
         for r in g:
             r["duplicate_group"] = f"DUP_{i:04d}"
 
-    # ---- 4. near duplicates (one representative per exact group) -----------
     near_count = 0
     if not args.skip_near_duplicates:
         reps = [g[0] for g in by_hash.values() if g[0]["_dhash"] is not None]
@@ -181,7 +172,6 @@ def main():
                         member["near_duplicate_group"] = f"NEAR_{k:04d}"
             near_count = len(near_groups)
 
-    # ---- 5. keep existing labels, write manifest ---------------------------
     for r in rows:
         cat = old_labels.get(r["image_id"], "")
         if cat:
@@ -189,7 +179,6 @@ def main():
     common.write_csv(paths.manifest, common.MANIFEST_FIELDS, rows)
     common.save_config(paths, images_dir)
 
-    # ---- 6. report ----------------------------------------------------------
     ok = [r for r in rows if r["scan_status"] == "ok"]
     bad = [r for r in rows if r["scan_status"] != "ok"]
     fmts = Counter(r["file_format"] for r in ok)
@@ -215,7 +204,6 @@ def main():
     print("\n" + report)
     print(f"\nManifest written to: {paths.manifest}")
     print("Your original images were not touched.")
-
 
 if __name__ == "__main__":
     main()

@@ -8,4 +8,3 @@ router.get('/export-xlsx', reportController.exportXlsx);
 router.get('/export-csv', reportController.exportCsv);
 
 module.exports = router;
-

@@ -28,7 +28,7 @@ if (cloudinaryUrl && !cloudinaryUrl.includes('<your_api_key>')) {
 
 async function uploadImage(imageSource, folder = 'rentflow_contracts') {
   if (!isConfigured) {
-    // Return original data URL as fallback
+
     return imageSource;
   }
 

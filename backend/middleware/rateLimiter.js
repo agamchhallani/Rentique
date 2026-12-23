@@ -1,7 +1,7 @@
 const rateLimit = require('express-rate-limit');
 
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 300,
   message: {
     success: false,
@@ -13,7 +13,7 @@ const generalLimiter = rateLimit({
 });
 
 const otpLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 10,
   message: {
     success: false,
@@ -25,7 +25,7 @@ const otpLimiter = rateLimit({
 });
 
 const aiLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
+  windowMs: 60 * 1000,
   max: 30,
   message: {
     success: false,
@@ -37,7 +37,7 @@ const aiLimiter = rateLimit({
 });
 
 const paymentLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000, // 10 minutes
+  windowMs: 10 * 60 * 1000,
   max: 30,
   message: {
     success: false,
@@ -49,7 +49,7 @@ const paymentLimiter = rateLimit({
 });
 
 const authAttemptLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 25,
   skipSuccessfulRequests: true,
   message: {

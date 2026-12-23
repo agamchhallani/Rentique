@@ -1,7 +1,3 @@
-/**
- * Role-Based Access Control (RBAC) Middleware
- * @param  {...string} allowedRoles Roles permitted to access the route
- */
 function authorize(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

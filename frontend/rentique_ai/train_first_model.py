@@ -4,10 +4,8 @@ import pandas as pd
 from rentique_ai import text_classifier as tc
 from rentique_ai import config
 
-
 def _col(df: pd.DataFrame, name: str) -> pd.Series:
     return df[name].fillna("").astype(str) if name in df else pd.Series([""] * len(df), index=df.index)
-
 
 def main() -> None:
     base_dir = Path(__file__).resolve().parent
@@ -19,7 +17,6 @@ def main() -> None:
 
     df = pd.read_csv(csv_path)
 
-    # Combine the available product text fields
     df["rentique_title"] = _col(df, "name")
     df["rentique_description"] = (
         _col(df, "description") + " " +
@@ -57,7 +54,6 @@ def main() -> None:
         {"source_file": csv_path.name, "eval": report.get("model")},
     )
     print("TRAINING RESULT:", saved)
-
 
 if __name__ == "__main__":
     main()

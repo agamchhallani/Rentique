@@ -1,6 +1,3 @@
-/**
- * Owner Inventory Module: Asset Provisioning, Editing & Serialized Units Modals
- */
 function openAddProductModal() {
     openModal('modal-add-product');
 }

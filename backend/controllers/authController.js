@@ -16,15 +16,13 @@ const MAX_OTP_ATTEMPTS = 5;
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = 30 * 1000;
 
-// Supports out-of-order emails so that if a user requests OTP twice, both remain valid until consumed!
 const otpCache = new Map();
-const otpAttemptsMap = new Map(); // cleanIdentifier -> failed attempt count
-const otpCooldowns = new Map(); // cleanIdentifier -> last dispatch timestamp
-const appwritePendingTokens = new Map(); // userId -> { identifier, channel, expiresAt }
+const otpAttemptsMap = new Map();
+const otpCooldowns = new Map();
+const appwritePendingTokens = new Map();
 
 const verifiedOtpEmails = new Map();
 
-// Pending Google registrations map: email -> { email, name, role, picture, googleId, expiresAt }
 const pendingGoogleRegistrations = new Map();
 const activeGoogleAccounts = new Map();
 
@@ -61,9 +59,6 @@ function shouldExposeOtpPreview(deliveryStatus) {
     deliveryStatus?.success === false;
 }
 
-/**
- * Shared OTP verification helper with strict max-5-attempts lockout.
- */
 async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
   const cleanOtp = String(rawOtp || '').replace(/\D/g, '');
   const isEmail = cleanIdentifier.includes('@');
@@ -153,9 +148,6 @@ async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
   };
 }
 
-/**
- * Request a 6-digit numeric OTP for login or registration
- */
 async function sendOtp(req, res, next) {
   try {
     const { identifier } = req.body;
@@ -213,7 +205,7 @@ async function sendOtp(req, res, next) {
 
     const otp = String(crypto.randomInt(100000, 999999));
     const otpHash = await bcrypt.hash(otp, 10);
-    const expiresAt = now + OTP_TTL_MS; // 10 minutes
+    const expiresAt = now + OTP_TTL_MS;
 
     let currentList = otpCache.get(cleanIdentifier) || [];
     if (!Array.isArray(currentList)) currentList = [currentList];
@@ -223,7 +215,6 @@ async function sendOtp(req, res, next) {
     if (currentList.length > 3) currentList = currentList.slice(-3);
     otpCache.set(cleanIdentifier, currentList);
 
-    // 3. Save OTP hash onto existing MongoDB User record if present (avoid premature user creation before verification)
     let user = null;
     try {
       if (User.db && User.db.readyState === 1) {
@@ -250,7 +241,6 @@ async function sendOtp(req, res, next) {
       ? `A 6-digit verification code has been sent to your Gmail inbox (${cleanIdentifier}). Please check your inbox and spam folder.`
       : `Failed to send email via SMTP (${deliveryStatus.error}). Please verify SMTP_USER and SMTP_PASS.`;
 
-    // 5. Response (only expose otpPreview in non-production or simulated fallback)
     const exposePreview = shouldExposeOtpPreview(deliveryStatus);
     res.json({
       success: true,
@@ -269,9 +259,6 @@ async function sendOtp(req, res, next) {
   }
 }
 
-/**
- * Verify OTP and issue JWT session token
- */
 async function verifyOtp(req, res, next) {
   try {
     const { identifier, otp } = req.body;
@@ -393,7 +380,6 @@ async function verifyOtp(req, res, next) {
   }
 }
 
-// Ephemeral demo account hashes (non-static admin password when DEMO_ADMIN_PASSWORD_HASH is unset)
 const _demoCustomerHash = bcrypt.hashSync(process.env.DEMO_CUSTOMER_PASSWORD || crypto.randomBytes(24).toString('hex'), 10);
 const _demoAdminHash = process.env.DEMO_ADMIN_PASSWORD_HASH
   || bcrypt.hashSync(process.env.DEMO_ADMIN_PASSWORD || crypto.randomBytes(24).toString('hex'), 10);
@@ -437,9 +423,6 @@ const memoryUsers = new Map([
   }]
 ]);
 
-/**
- * Register a new user with Email, Password, Name, Phone & Role
- */
 async function register(req, res, next) {
   try {
     const { email, password, name, phone, role, otp } = req.body;
@@ -578,9 +561,6 @@ async function register(req, res, next) {
   }
 }
 
-/**
- * Log in with Email and Password
- */
 async function login(req, res, next) {
   try {
     const { email, password } = req.body;
@@ -658,11 +638,6 @@ async function login(req, res, next) {
   }
 }
 
-/**
- * Direct Google OAuth & Google Identity Services (GIS) Login / Sign-up
- * NOTE: Direct login is ONLY permitted for accounts already registered in the database!
- * For any unregistered / new account, compulsory 6-digit OTP verification is required.
- */
 async function googleAuth(req, res, next) {
   try {
     const { credential, email, name, picture, role, otp } = req.body;
@@ -706,7 +681,6 @@ async function googleAuth(req, res, next) {
       logger.info(`✨ Successfully validated Google JWT claims for: ${userEmail}`);
     }
 
-    // 2. Direct email fallback
     if (!userEmail && email && typeof email === 'string') {
       userEmail = email.trim().toLowerCase();
       userName = name || userEmail.split('@')[0];
@@ -722,7 +696,6 @@ async function googleAuth(req, res, next) {
 
     const cleanRole = 'CUSTOMER';
 
-    // 3. COMPULSORY OTP ENFORCEMENT: Every Gmail/Google user MUST enter a 6-digit OTP
     if (!otp) {
       const generatedOtp = String(crypto.randomInt(100000, 999999));
       const otpHash = await bcrypt.hash(generatedOtp, 10);
@@ -761,7 +734,6 @@ async function googleAuth(req, res, next) {
       });
     }
 
-    // 4. Verify Compulsory 6-digit OTP (with 5-attempt lockout)
     const otpCheck = await consumeOtpForIdentifier(userEmail, otp);
     if (!otpCheck.ok) {
       if (otpCheck.locked) {
@@ -790,7 +762,6 @@ async function googleAuth(req, res, next) {
       }
     }
 
-    // 6. Check in-memory user registry fallback
     if (!existingUser && memoryUsers.has(userEmail)) {
       existingUser = memoryUsers.get(userEmail);
     }
@@ -869,9 +840,6 @@ async function googleAuth(req, res, next) {
   }
 }
 
-/**
- * Verify Google OTP for unregistered user to complete registration & login
- */
 async function verifyGoogleOtp(req, res, next) {
   try {
     const { email, identifier, otp, role } = req.body;
@@ -936,7 +904,6 @@ async function verifyGoogleOtp(req, res, next) {
       }
     }
 
-    // Register user in memory registry fallback
     if (!user) {
       user = {
         _id: 'user_google_' + Date.now(),
@@ -984,9 +951,6 @@ async function verifyGoogleOtp(req, res, next) {
   }
 }
 
-/**
- * Get Google OAuth client configuration for frontend
- */
 async function getGoogleConfig(req, res, next) {
   try {
     const clientId = process.env.GOOGLE_CLIENT_ID || '';
@@ -1000,9 +964,6 @@ async function getGoogleConfig(req, res, next) {
   }
 }
 
-/**
- * Get registered/active Google accounts for instant browser 1-tap sign-in
- */
 async function getRecentGoogleAccounts(req, res) {
   try {
     if (!req.user) {
@@ -1020,9 +981,6 @@ async function getRecentGoogleAccounts(req, res) {
   }
 }
 
-/**
- * Optionally save Google Client ID dynamically for Google One Tap
- */
 async function saveGoogleConfig(req, res) {
   try {
     const { clientId } = req.body;
@@ -1043,9 +1001,6 @@ async function saveGoogleConfig(req, res) {
   }
 }
 
-/**
- * Get currently authenticated user profile
- */
 async function getMe(req, res, next) {
   try {
     if (!req.user) {
@@ -1057,9 +1012,6 @@ async function getMe(req, res, next) {
   }
 }
 
-/**
- * Get current user's email verification status & Appwrite readiness
- */
 async function getVerificationStatus(req, res, next) {
   try {
     const email = req.user?.email || '';
@@ -1076,17 +1028,11 @@ async function getVerificationStatus(req, res, next) {
   }
 }
 
-/**
- * Forgot Password: dispatch 6-digit OTP to registered email or phone
- */
 async function forgotPassword(req, res, next) {
   req.body = { ...(req.body || {}), identifier: req.body?.email || req.body?.identifier };
   return sendOtp(req, res, next);
 }
 
-/**
- * Reset Password using 6-digit OTP verification
- */
 async function resetPassword(req, res, next) {
   try {
     const identifier = String(req.body?.email || req.body?.identifier || '').trim().toLowerCase();
@@ -1150,9 +1096,6 @@ async function resetPassword(req, res, next) {
   }
 }
 
-/**
- * Appwrite OTP Status & Endpoints (Account Token + Session Verification)
- */
 async function getAppwriteStatus(req, res) {
   res.json({
     success: true,
@@ -1288,9 +1231,6 @@ function sanitizeTeamMember(u) {
   };
 }
 
-/**
- * GET /api/auth/owner/team — List Staff & Storefront Partner accounts (Owner/Admin only)
- */
 async function listOwnerTeam(req, res, next) {
   try {
     const membersMap = new Map();
@@ -1321,9 +1261,6 @@ async function listOwnerTeam(req, res, next) {
   }
 }
 
-/**
- * POST /api/auth/owner/team — Create Staff or Storefront Partner access (strictly after Owner/Admin login)
- */
 async function createOwnerTeamMember(req, res, next) {
   try {
     const { name, email, password, accessType, storefrontName = '' } = req.body || {};
@@ -1418,9 +1355,6 @@ async function createOwnerTeamMember(req, res, next) {
   }
 }
 
-/**
- * DELETE /api/auth/owner/team/:email — Revoke Staff or Storefront Partner access (Owner/Admin only)
- */
 async function revokeOwnerTeamMember(req, res, next) {
   try {
     const cleanEmail = String(req.params.email || '').trim().toLowerCase();

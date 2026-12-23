@@ -36,7 +36,6 @@ const NotificationLogSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-// Compound index to guarantee deduplication per order and notification type
 NotificationLogSchema.index({ orderId: 1, type: 1 }, { unique: true });
 
 module.exports = mongoose.models.NotificationLog || mongoose.model('NotificationLog', NotificationLogSchema);

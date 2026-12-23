@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Fonts -->
+
     <link rel="stylesheet" href="/css/core/common.css">
     <link rel="stylesheet" href="/css/booking/checkout.css">
 </head>
 <body>
-    <!-- Rentique Luxury Glass Navbar -->
+
     <nav class="navbar">
         <a href="/index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -45,10 +45,8 @@
         </div>
     </nav>
 
-    <!-- Main Content Section -->
     <main class="content-section" style="padding: 2.5rem 6% 6rem; min-height: 85vh; max-width: 1250px; margin: 0 auto;">
-        
-        <!-- Section Header -->
+
         <div class="section-header" style="margin-bottom: 1.5rem;">
             <span class="section-tag">Step 3 • Escrow Checkout</span>
             <h1 class="section-title">Review Your Rental</h1>
@@ -57,7 +55,6 @@
             </p>
         </div>
 
-        <!-- Progress Indicator -->
         <div class="stepper-bar">
             <div class="step-item completed">
                 <div class="step-circle">✓</div>
@@ -80,14 +77,12 @@
             </div>
         </div>
 
-        <!-- Loading State -->
         <div id="checkout-loading" style="text-align: center; padding: 80px 20px;">
             <div style="font-size: 2.5rem; margin-bottom: 16px; animation: pulseGlow 1.5s infinite alternate;">✨</div>
             <h2 style="font-size: 1.5rem; font-weight: 800;">Retrieving Quotation Summary...</h2>
             <p style="color: var(--text-muted); margin-top: 6px;">Loading verified inventory quotation, pricing tiers, and legal contract terms.</p>
         </div>
 
-        <!-- Error State -->
         <div id="checkout-error" style="display: none; text-align: center; padding: 80px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
             <div style="font-size: 3rem; margin-bottom: 12px;">⚠️</div>
             <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Quotation Expired or Not Found</h2>
@@ -95,15 +90,12 @@
             <a href="/products.html" class="btn btn-primary">Return to Catalog</a>
         </div>
 
-        <!-- MAIN CHECKOUT VIEW -->
         <div id="checkout-view" style="display: none;">
-            
+
             <div class="checkout-layout">
-                
-                <!-- LEFT COLUMN: Quotation Details & Digital Lease Contract -->
+
                 <div class="left-col" style="display: flex; flex-direction: column; gap: 2rem;">
-                    
-                    <!-- 2. Rental Quotation Summary Card -->
+
                     <div class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
@@ -119,7 +111,6 @@
                             </div>
                         </div>
 
-                        <!-- Schedule Highlights -->
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 1.2rem 0;">
                             <div style="background: var(--bg-muted); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
                                 <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: block;">Start Schedule</span>
@@ -135,7 +126,6 @@
                             </div>
                         </div>
 
-                        <!-- Selected Accessories List -->
                         <div id="quote-accessories-section" style="margin-top: 1rem;">
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Configured Accessories</span>
                             <div id="quote-accessories-list" style="margin-top: 8px; font-size: 0.9rem; color: var(--text-main);">
@@ -144,7 +134,6 @@
                         </div>
                     </div>
 
-                    <!-- 4. Digital Rental Contract & Canvas E-Signature -->
                     <div class="dashboard-mockup" style="text-align: left;">
                         <div class="mockup-header">
                             <div>
@@ -156,7 +145,6 @@
                             <span class="stock-status">Legal Standard RFC-3161</span>
                         </div>
 
-                        <!-- Scrollable Contract Terms Box -->
                         <div id="digital-rental-terms-box" style="background: var(--bg-muted); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 16px; margin: 14px 0; max-height: 240px; overflow-y: auto; font-size: 0.82rem; line-height: 1.6; color: var(--text-muted);">
                             <h4 style="color: var(--text-main); margin-bottom: 2px; font-size: 0.95rem; letter-spacing: 0.02em;">TERMS AND CONDITIONS</h4>
                             <p style="color: var(--text-main); font-weight: 700; margin-bottom: 6px;">TechMinds Rental Management Platform</p>
@@ -313,7 +301,6 @@
                             <p style="margin-top: 12px; font-weight: 700; color: var(--text-main);">End of Terms and Conditions</p>
                         </div>
 
-                        <!-- Contract Consent Checkbox -->
                         <div style="margin: 16px 0 12px; display: flex; align-items: flex-start; gap: 10px;">
                             <input type="checkbox" id="contract-consent-chk" style="margin-top: 3px; accent-color: var(--gold-500); transform: scale(1.15);">
                             <label for="contract-consent-chk" style="font-size: 0.85rem; color: var(--text-main); font-weight: 600; cursor: pointer;">
@@ -321,7 +308,6 @@
                             </label>
                         </div>
 
-                        <!-- HTML5 Canvas Signature Pad -->
                         <div style="margin-top: 14px;">
                             <div style="display: flex; justify-content: space-between; align-items: baseline;">
                                 <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
@@ -347,11 +333,10 @@
 
                 </div>
 
-                <!-- RIGHT COLUMN: Payment Options & YouPI-PG Direct UPI Gateway -->
                 <div class="right-col" style="position: sticky; top: 90px; display: flex; flex-direction: column; gap: 1.5rem;">
-                    
+
                     <div class="dashboard-mockup" style="text-align: left; box-shadow: var(--shadow-lg);">
-                        
+
                         <div class="mockup-header" style="border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">
                             <div>
                                 <span style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Payment Escrow</span>
@@ -360,7 +345,6 @@
                             <span class="product-tag" id="gateway-mode-tag">Direct UPI</span>
                         </div>
 
-                        <!-- YouPI-PG ₹0 Instant Checkout Toggle -->
                         <div class="youpi-demo-banner" id="youpi-zero-card">
                             <label for="zero-pay-toggle" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer;">
                                 <div style="display: flex; align-items: flex-start; gap: 10px;">
@@ -376,13 +360,11 @@
                             </label>
                         </div>
 
-                        <!-- 5. Flexible Payment Options -->
                         <div style="margin-top: 1.2rem;">
                             <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; display: block; margin-bottom: 8px;">
                                 Select Payment Schedule
                             </label>
 
-                            <!-- Option A: Full Upfront -->
                             <div class="payment-option-card selected" id="opt-card-full">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -396,7 +378,6 @@
                                 </p>
                             </div>
 
-                            <!-- Option B: Partial Deposit Escrow -->
                             <div class="payment-option-card" id="opt-card-deposit">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -411,7 +392,6 @@
                             </div>
                         </div>
 
-                        <!-- 3. Itemized Price Breakdown -->
                         <div style="margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--border-color);">
                             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); text-transform: uppercase;">
                                 Invoiced Quotation Breakdown
@@ -459,9 +439,8 @@
                             </div>
                         </div>
 
-                        <!-- 6. YouPI-PG Direct UPI Payment Trigger -->
                         <div style="margin-top: 1.6rem;">
-                            <!-- Customer Details Inputs -->
+
                             <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
                                 <input type="text" id="cust-name" class="auth-input" placeholder="Full Legal Name" value="Alex Rivera" style="margin-bottom: 0; padding: 10px 14px;">
                                 <input type="email" id="cust-email" class="auth-input" placeholder="Email Address" value="alex@escapeluxe.com" style="margin-bottom: 0; padding: 10px 14px;">
@@ -485,18 +464,16 @@
 
         </div>
 
-        <!-- 7. ORDER CONFIRMATION VIEW (Shown upon verified transaction) -->
         <div id="confirmation-view" style="display: none;">
             <div class="confirmation-card">
                 <div class="check-badge-circle">✓</div>
-                
+
                 <span class="badge-tag" style="font-size: 0.8rem; padding: 4px 14px;">Stage 1: Reservation Confirmed</span>
                 <h2 style="font-size: 2.2rem; font-weight: 800; margin: 12px 0 6px;">Rental Order Confirmed!</h2>
                 <p style="color: var(--text-muted); font-size: 1rem; max-width: 580px; margin: 0 auto 24px;">
                     Your digital lease agreement has been executed and equipment units have been atomically reserved in our fleet dispatch bay.
                 </p>
 
-                <!-- Order Detail Bento Box -->
                 <div style="background: var(--bg-muted); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px; text-align: left; margin-bottom: 24px;">
                     <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                         <div>
@@ -533,7 +510,6 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
                     <a href="/dashboard.html" class="btn btn-primary" style="padding: 12px 24px;">
                         Open My Rentals Dashboard →
@@ -550,7 +526,6 @@
 
     </main>
 
-    <!-- YouPI-PG Sovereign UPI QR & Verification Modal -->
     <div id="youpi-upi-modal" class="modal-overlay" aria-hidden="true">
         <div class="auth-modal youpi-modal-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -596,7 +571,6 @@
         </div>
     </div>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -648,11 +622,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
-    <!-- Core Script for Auth Modal & Theme Toggle -->
-<!-- Checkout Page Script -->
-
-
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

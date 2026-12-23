@@ -1,6 +1,3 @@
-/**
- * Product Configurator Module: Quotation Preview Modal & API Handoff
- */
 (function (root) {
     'use strict';
 

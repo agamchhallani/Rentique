@@ -14,7 +14,6 @@ WEIGHTS = {"search": 1.0, "view": 0.5, "wishlist": 2.0, "rental_request": 4.0, "
 MIN_EVENTS_PER_WINDOW = 10   # below this a category is "insufficient_data" (no trend claim)
 FORECAST_MIN_DAYS = 56       # 8 weeks of history before any projection is shown
 
-
 def load_events(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
     d["ts"] = pd.to_datetime(d["ts"], errors="coerce", utc=True).dt.tz_localize(None)
@@ -25,7 +24,6 @@ def load_events(df: pd.DataFrame) -> pd.DataFrame:
     if "results_count" not in d: d["results_count"] = np.nan
     return d.reset_index(drop=True)
 
-
 def availability(ev: pd.DataFrame) -> dict:
     """What can/can't be computed from the data actually present."""
     have = {t: int((ev.event_type == t).sum()) for t in WEIGHTS}
@@ -34,11 +32,9 @@ def availability(ev: pd.DataFrame) -> dict:
             "has_results_count": bool(ev.results_count.notna().any()),
             "has_location": bool(ev.location.notna().any()), "has_category": bool(ev.category.notna().any())}
 
-
 def _naive_ts(val):
     ts = pd.Timestamp(val)
     return ts.tz_localize(None) if (pd.notna(ts) and ts.tzinfo is not None) else ts
-
 
 def freshness(ev: pd.DataFrame, now=None) -> dict:
     if ev.empty: return {"status": "no_data"}
@@ -46,7 +42,6 @@ def freshness(ev: pd.DataFrame, now=None) -> dict:
     last = ev.ts.max()
     return {"first_event": str(ev.ts.min()), "last_event": str(last),
             "age_hours": round((now_ts - last).total_seconds() / 3600, 1), "history_days": int((last - ev.ts.min()).days)}
-
 
 def category_scores(ev: pd.DataFrame, window_days=14, now=None) -> pd.DataFrame:
     """Compare the last window with the previous window, per category. Kind = rule_based_score."""
@@ -78,7 +73,6 @@ def category_scores(ev: pd.DataFrame, window_days=14, now=None) -> pd.DataFrame:
         return pd.DataFrame()
     return pd.DataFrame(rows).sort_values("score_current", ascending=False).reset_index(drop=True)
 
-
 def unfulfilled_searches(ev: pd.DataFrame, top=20, since_days=30) -> pd.DataFrame:
     """Searches that recorded results_count == 0. Empty (with reason) if results_count was never recorded."""
     s = ev[(ev.event_type == "search") & ev.results_count.notna() & (ev.results_count == 0)]
@@ -91,7 +85,6 @@ def unfulfilled_searches(ev: pd.DataFrame, top=20, since_days=30) -> pd.DataFram
     out["kind"] = "observed"
     return out.sort_values("searches", ascending=False).head(top)
 
-
 def opportunities(ev: pd.DataFrame, min_unfulfilled=3) -> list[dict]:
     """Demand with weak supply: repeated zero-result searches. Observed counts only."""
     u = unfulfilled_searches(ev)
@@ -99,11 +92,9 @@ def opportunities(ev: pd.DataFrame, min_unfulfilled=3) -> list[dict]:
              "note": "People searched and found nothing. This is a listing opportunity, not a forecast."}
             for r in u.itertuples() if r.searches >= min_unfulfilled]
 
-
 def weekday_pattern(ev: pd.DataFrame) -> dict:
     d = ev.assign(dow=ev.ts.dt.day_name()); c = d.groupby("dow").size()
     return {k: int(c.get(k, 0)) for k in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
-
 
 def daily_series(ev, category=None) -> pd.Series:
     e = ev if category is None else ev[ev.category == category]
@@ -118,13 +109,11 @@ def daily_series(ev, category=None) -> pd.Series:
     s = e.set_index("ts").w.resample("D").sum()
     return s.asfreq("D", fill_value=0.0)
 
-
 def _weekday_profile_forecast(train: pd.Series, horizon: int) -> np.ndarray:
     recent = train.iloc[-28:]
     prof = recent.groupby(recent.index.dayofweek).mean()
     idx = pd.date_range(train.index[-1] + pd.Timedelta(days=1), periods=horizon)
     return np.array([prof.get(d.dayofweek, recent.mean()) for d in idx])
-
 
 def backtest(series: pd.Series, horizon=7, folds=4) -> dict:
     """Chronological rolling-origin: seasonal-naive (same weekday last week) vs weekday-profile mean. MAE on score units."""
@@ -137,7 +126,6 @@ def backtest(series: pd.Series, horizon=7, folds=4) -> dict:
         errs["seasonal_naive"].append(np.mean(np.abs(np.resize(tr.iloc[-7:].values, len(te)) - te.values)))
         errs["weekday_profile"].append(np.mean(np.abs(_weekday_profile_forecast(tr, horizon) - te.values)))
     return {k: (float(np.mean(v)) if v else None) for k, v in errs.items()} | {"folds_used": len(errs["seasonal_naive"])}
-
 
 def forecast(ev: pd.DataFrame, category=None, horizon=7) -> dict:
     horizon = max(1, int(horizon or 7))
@@ -158,7 +146,6 @@ def forecast(ev: pd.DataFrame, category=None, horizon=7) -> dict:
     return {"status": "ok", "kind": "baseline_projection", "method": "weekday_profile" if use_prof else "seasonal_naive",
             "backtest_mae": bt, "forecast": {str(d.date()): round(float(v), 2) for d, v in zip(idx, pred)},
             "caveat": "Statistical projection of recorded activity from simple baselines; not a trained ML model and not guaranteed."}
-
 
 def radar(ev_df: pd.DataFrame, window_days=14, now=None) -> dict:
     ev = load_events(ev_df)

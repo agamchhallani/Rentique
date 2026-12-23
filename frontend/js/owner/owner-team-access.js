@@ -1,7 +1,3 @@
-/**
- * Rentique Owner Portal • Post-Login Staff & Storefront Access Manager
- * Strictly renders creation controls ONLY after a verified Owner/Admin login.
- */
 (function () {
     'use strict';
 

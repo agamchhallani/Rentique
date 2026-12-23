@@ -61,4 +61,3 @@ module.exports = {
   fromEmail: (process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || 'support@rentique.luxury').trim(),
   fromName: (process.env.SMTP_FROM_NAME || 'RENTIQUE').replace(/^["']|["']$/g, '').trim()
 };
-

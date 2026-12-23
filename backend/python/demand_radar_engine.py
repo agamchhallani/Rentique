@@ -27,7 +27,6 @@ import math
 import sys
 from collections import defaultdict
 
-
 DEFAULT_BASELINE_WEIGHTS = {
     "Cinema & Video": 38,
     "Electronics": 34,
@@ -39,11 +38,9 @@ DEFAULT_BASELINE_WEIGHTS = {
     "Party Items": 16,
 }
 
-
 def _norm_cat(raw: str | None) -> str:
     val = str(raw or "").strip()
     return val if val else "Rental Fleet"
-
 
 def _safe_int(val, default: int) -> int:
     if isinstance(val, bool):
@@ -54,7 +51,6 @@ def _safe_int(val, default: int) -> int:
     except (TypeError, ValueError, OverflowError):
         return default
 
-
 def _safe_float(val, default: float) -> float:
     if isinstance(val, bool):
         return default
@@ -63,7 +59,6 @@ def _safe_float(val, default: float) -> float:
         return f if math.isfinite(f) else default
     except (TypeError, ValueError, OverflowError):
         return default
-
 
 def compute_demand_radar(payload: dict) -> dict:
     raw_products = payload.get("products")
@@ -217,7 +212,6 @@ def compute_demand_radar(payload: dict) -> dict:
         "topOpportunities": top_opportunities,
     }
 
-
 def main() -> None:
     raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
     try:
@@ -229,7 +223,6 @@ def main() -> None:
         return
     result = compute_demand_radar(payload)
     sys.stdout.write(json.dumps(result, ensure_ascii=False))
-
 
 if __name__ == "__main__":
     main()

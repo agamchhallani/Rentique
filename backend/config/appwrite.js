@@ -31,9 +31,6 @@ function appwriteHeaders(includeApiKey = false) {
   return headers;
 }
 
-/**
- * Request an Appwrite Email OTP Token (Appwrite 1.5+ account.createEmailToken)
- */
 async function createAppwriteEmailToken(email, userId = null) {
   if (!isAppwriteConfigured()) {
     throw new Error('APPWRITE_NOT_CONFIGURED');
@@ -63,9 +60,6 @@ async function createAppwriteEmailToken(email, userId = null) {
   };
 }
 
-/**
- * Verify Appwrite OTP Secret & Create Session (account.createSession)
- */
 async function verifyAppwriteTokenSession(userId, secret) {
   if (!isAppwriteConfigured()) {
     throw new Error('APPWRITE_NOT_CONFIGURED');
@@ -107,4 +101,3 @@ module.exports = {
     };
   }
 };
-

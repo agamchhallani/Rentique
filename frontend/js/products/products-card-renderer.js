@@ -1,6 +1,3 @@
-/**
- * Products Module: Semantic Product & Synergy Companion Card Renderer
- */
 (function (root) {
     'use strict';
 

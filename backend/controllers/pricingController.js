@@ -123,9 +123,6 @@ function resolveCatalogProduct(productId) {
   };
 }
 
-/**
- * Live Pricing Calculation Preview (For Bento Calculator & Product Configurator)
- */
 async function calculatePreview(req, res, next) {
   try {
     const body = req.body || {};
@@ -206,9 +203,6 @@ async function calculatePreview(req, res, next) {
   }
 }
 
-/**
- * Admin Overview: Pricelists, duration tiers, summary stats, and active rules
- */
 async function getPricelistsOverview(req, res, next) {
   try {
     let pricelists = [];
@@ -269,9 +263,6 @@ async function getPricelistsOverview(req, res, next) {
   }
 }
 
-/**
- * Create a new Customer Segment Pricelist
- */
 async function createPricelist(req, res, next) {
   try {
     const { name, segment, discountPercent, validFrom, validTo, durationRules, description } = req.body || {};
@@ -407,9 +398,6 @@ async function togglePricelistStatus(req, res, next) {
   }
 }
 
-/**
- * Create a new Promotional Discount Rule
- */
 async function createDiscountRule(req, res, next) {
   try {
     const { name, type, value, targetSegment, targetCategory, minDurationDays, startDate, endDate, description } = req.body || {};

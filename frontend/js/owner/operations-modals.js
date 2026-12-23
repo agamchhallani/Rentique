@@ -1,6 +1,3 @@
-/**
- * Owner Operations Module: Pickup Handover, Return Check-In, Photo Studio & Quick Dispatch Modals
- */
 function openPickupModal(id) {
     const o = operationsState.orders.find(item => item.id === id);
     if (!o) return;

@@ -30,7 +30,6 @@
         }
         body.dark-theme .admin-nav-badge { color: var(--gold-400); }
 
-        /* Summary Stat Cards Grid */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -95,7 +94,6 @@
             gap: 6px;
         }
 
-        /* Control Toolbar */
         .toolbar-panel {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -191,9 +189,6 @@
             box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
         }
 
-        /* =========================================================
-           KANBAN OPERATIONS BOARD
-           ========================================================= */
         .kanban-board {
             display: grid;
             grid-template-columns: repeat(6, minmax(260px, 1fr));
@@ -327,7 +322,6 @@
             border-top: 1px dashed var(--border-color);
         }
 
-        /* Status Badges */
         .badge-pill {
             display: inline-flex;
             align-items: center;
@@ -378,7 +372,6 @@
             animation: pulse-border 2s infinite;
         }
 
-        /* Operations Table */
         .table-responsive {
             background: var(--bg-surface);
             border: 1px solid var(--border-color);
@@ -421,7 +414,6 @@
             background: rgba(212, 175, 55, 0.03);
         }
 
-        /* Overdue Alert Banner */
         .overdue-alert-container {
             background: rgba(239, 68, 68, 0.06);
             border: 1px solid rgba(239, 68, 68, 0.3);
@@ -446,7 +438,6 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* AI Photo Condition Comparison Module */
         .photo-studio-layout {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -485,7 +476,6 @@
             margin: 3px 2px;
         }
 
-        /* Checklists */
         .checklist-item {
             display: flex;
             align-items: center;
@@ -504,7 +494,6 @@
             cursor: pointer;
         }
 
-        /* Responsiveness */
         @media (max-width: 900px) {
             .photo-studio-layout { grid-template-columns: 1fr; }
             .toolbar-row { flex-direction: column; align-items: stretch; }

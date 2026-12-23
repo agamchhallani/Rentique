@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from rentique_ai.service import create_app
 
-
 def main() -> None:
     host = os.environ.get("RENTIQUE_AI_HOST", "127.0.0.1")
     try:
@@ -12,7 +11,6 @@ def main() -> None:
     except ValueError:
         port = 8001
     create_app().run(host=host, port=port)
-
 
 if __name__ == "__main__":
     main()

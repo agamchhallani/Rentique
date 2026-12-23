@@ -17,7 +17,6 @@ from collections import Counter, defaultdict
 
 import common
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common.add_common_args(ap)
@@ -71,7 +70,6 @@ def main():
         else:
             eligible.append(r)
 
-    # group key: look-alike group > exact-dup group > the image itself
     def gkey(r):
         return r["near_duplicate_group"] or r["duplicate_group"] or r["image_id"]
 
@@ -80,7 +78,6 @@ def main():
         groups[gkey(r)].append(r)
     conflicts = [k for k, g in groups.items() if len({labels[x["image_id"]] for x in g}) > 1]
 
-    # stratified group split
     ratios = {"train": args.train, "val": args.val, "test": args.test}
     active_splits = tuple(s for s in ("train", "val", "test") if ratios[s] > 0)
     assign = {}
@@ -112,7 +109,6 @@ def main():
     common.write_csv(paths.dataset / "excluded.csv", ["image_id", "relative_image_path", "reason"],
                      [dict(zip(("image_id", "relative_image_path", "reason"), e)) for e in excluded])
 
-    # distribution report
     cnt = {s: Counter(r["category"] for r in rows) for s, rows in splits.items()}
     grp_count = Counter()
     for k, g in groups.items():
@@ -161,7 +157,6 @@ def main():
     (paths.dataset / "split_report.txt").write_text(report, encoding="utf-8")
     print(report)
     print(f"\nFiles written to: {paths.dataset}")
-
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,3 @@
-/**
- * Owner Operations Module: Overdue Recovery, Return Reminders & Turnaround Locks
- */
 function renderOverdueSection() {
     const container = document.getElementById('overdue-cards-container');
     const section = document.getElementById('overdue-section');

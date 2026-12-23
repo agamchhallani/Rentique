@@ -11,14 +11,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
             };
 
-            // Default date to next week (local device calendar)
             if (dateInput) {
                 const nextWeek = new Date();
                 nextWeek.setDate(nextWeek.getDate() + 7);
                 dateInput.value = _localYmd(nextWeek);
             }
 
-            // 1. Populate Occasions
             if (occasionSelect && Array.isArray(catalog.occasions)) {
                 catalog.occasions.forEach(occ => {
                     const opt = document.createElement('option');
@@ -28,13 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // Check URL param for occasion
             const urlParams = new URLSearchParams(window.location.search);
             if (occasionSelect && urlParams.get('occasion')) {
                 occasionSelect.value = urlParams.get('occasion');
             }
 
-            // Checklist Template Definitions for Occasions
             const occasionTemplates = {
                 'birthday-party': [
                     { name: 'Sound System & Bluetooth Party Speaker', cat: 'Event & Wedding Items', catId: 'event-wedding', qty: '1 Set', status: 'needed' },
@@ -94,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             function renderChecklistRows() {
                 tbody.innerHTML = currentChecklist.map((item, idx) => {
-                    const statusClass = 
+                    const statusClass =
                         item.status === 'arranged' ? 'status-arranged' :
                         item.status === 'already' ? 'status-already' :
                         item.status === 'not-needed' ? 'status-not-needed' : 'status-needed';
@@ -182,6 +178,5 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.location.href = `basket-builder.html?q=${encodeURIComponent(promptQuery)}`;
             };
 
-            // Generate initial
             window.generateChecklist();
         });

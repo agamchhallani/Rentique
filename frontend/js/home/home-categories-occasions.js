@@ -1,6 +1,3 @@
-/**
- * Home Module: 16 Curated Rental Categories & Featured Occasions
- */
 document.addEventListener('DOMContentLoaded', () => {
     const catalog = window.RentiqueCatalog || window.RentFlowCatalog;
     if (!catalog) return;

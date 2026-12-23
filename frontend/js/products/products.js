@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             let currentCategory = 'all';
 
-            // 1. Populate Occasions Filter Dropdown
             if (filterOccasion && catalog.occasions) {
                 catalog.occasions.forEach(occ => {
                     const opt = document.createElement('option');
@@ -39,7 +38,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
 
-            // 2. Setup Dates & Duration (Always anchored to local device date)
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const future = new Date(today);
@@ -142,9 +140,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 updateDurationBadge();
             });
 
-            // 3. Render 16 Categories Carousel
             if (catalog.categories && catCarousel) {
-                // Clear any previously appended dynamic category pills to prevent duplication
+
                 const existingDynamicPills = catCarousel.querySelectorAll('.cat-pill:not([data-cat="all"])');
                 existingDynamicPills.forEach(p => p.remove());
 
@@ -172,7 +169,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
 
-            // 4. Read Initial URL Query Parameters
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('q')) {
                 if (searchItemInput) searchItemInput.value = urlParams.get('q');
@@ -195,13 +191,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (searchEndInput) searchEndInput.value = urlParams.get('endDate');
             }
 
-            // Update initial active pill highlight based on currentCategory
             document.querySelectorAll('.cat-pill').forEach(b => {
                 const pillCat = b.getAttribute('data-cat');
                 b.classList.toggle('active', pillCat === currentCategory);
             });
 
-            // 5. Render Main Catalog using Synchronous Filtering
             function renderCatalog() {
                 const durationDays = getDurationDays();
                 const discountTier = catalog.getDurationDiscount ? catalog.getDurationDiscount(durationDays) : { discountPercent: 0 };
@@ -229,7 +223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     filtered = catalog.filterProductsSync(allProducts, filterCriteria);
                 } else {
                     filtered = (allProducts || []).filter(p => {
-                        // Category filter
+
                         if (currentCategory && currentCategory !== 'all') {
                             const normalizeSlug = (v) => String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
                             const catSlug = normalizeSlug(currentCategory);
@@ -242,7 +236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                                           (catSlug.length >= 3 && pSub && pSub.includes(catSlug));
                             if (!match) return false;
                         }
-                        // Query search filter
+
                         if (queryVal) {
                             const q = queryVal.toLowerCase();
                             const match = (p.name || '').toLowerCase().includes(q) ||
@@ -312,7 +306,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const newUrl = `${window.location.pathname}${params.toString() ? '?' + params.toString() : ''}`;
                 window.history.replaceState({}, '', newUrl);
 
-                // Update active pill styling
                 document.querySelectorAll('.cat-pill').forEach(b => {
                     const pillCat = b.getAttribute('data-cat');
                     b.classList.toggle('active', pillCat === currentCategory);
@@ -335,7 +328,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
 
-            // Event Listeners for Live Search & Filters
             let searchDebounceTimer = null;
             if (searchItemInput) {
                 searchItemInput.addEventListener('input', () => {
@@ -375,13 +367,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (btnResetFilters) btnResetFilters.addEventListener('click', window.resetAllFilters);
 
-            // 6. Synergy Recommendations
             const recItems = allProducts.slice(0, 3);
             if (recGrid && recItems.length > 0 && window.RentiqueProductCards) {
                 recGrid.innerHTML = recItems.map(p => window.RentiqueProductCards.renderCompanionCard(p)).join('');
             }
 
-            // 7. Cart & Wishlist Handlers
             window.handleAddToCart = (id, evt) => {
                 const p = allProducts.find(prod => prod.id === id);
                 if (!p) return;
@@ -430,7 +420,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             updateNavCounts();
 
-            // Cart Modal Trigger
             const cartModal = document.getElementById('cart-modal-overlay');
             const cartBtn = document.getElementById('cart-btn');
             const closeCart = document.getElementById('close-cart-modal');
@@ -479,6 +468,5 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
 
-            // Initial catalog render
             renderCatalog();
         });

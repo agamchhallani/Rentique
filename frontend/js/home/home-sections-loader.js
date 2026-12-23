@@ -1,6 +1,3 @@
-/**
- * Home Module: Progressive Section Partial Loader (for modular /pages/home/*.html)
- */
 (function (root) {
     'use strict';
 

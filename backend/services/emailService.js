@@ -1,12 +1,9 @@
 const { transporter, fromEmail, fromName } = require('../config/mailer');
 const logger = require('../utils/logger');
 
-/**
- * Send 6-digit OTP verification email with luxury gold & white branding
- */
 async function sendOtpEmail(recipientEmail, otp) {
   const subject = `Your RENTIQUE Verification Code is ${otp}`;
-  
+
   const sender = (process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || fromEmail).trim();
   const rawSenderDisplayName = process.env.SMTP_FROM_NAME || fromName || 'RENTIQUE';
   const senderDisplayName = rawSenderDisplayName.replace(/^["']|["']$/g, '').trim();
@@ -20,7 +17,7 @@ async function sendOtpEmail(recipientEmail, otp) {
     </head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px 12px; color: #1e293b;">
       <div style="max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06), 0 8px 10px -6px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
-        
+
         <!-- Luxury Brand Header -->
         <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 24px; text-align: center; border-bottom: 2px solid #eab308;">
           <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;">

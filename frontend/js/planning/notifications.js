@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (saved) return JSON.parse(saved);
                 } catch(e) {}
 
-                // Default initial notification
                 return [
                     { id: 'notif-1', message: 'Welcome to Rentique • THE CURATED SHARING NETWORK! Explore 16 curated categories.', type: 'info', read: false, time: 'Just now' },
                     { id: 'notif-2', message: 'Demand Radar alert: 3 new camera requests logged in Solapur.', type: 'radar', read: false, time: '2 hours ago' },

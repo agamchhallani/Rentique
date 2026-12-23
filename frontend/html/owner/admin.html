@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/css/core/common.css">
 </head>
 <body>
-    <!-- Navbar -->
+
     <nav class="navbar">
         <a href="/index.html" class="logo" style="text-decoration: none;">
             <img src="/images/rentique-logo.jpg" alt="Rentique Monogram" class="brand-logo-img">
@@ -38,7 +38,6 @@
         </div>
     </nav>
 
-    <!-- Main Section -->
     <main class="content-section" style="padding: 4rem 6% 6rem; min-height: 85vh;">
         <div class="section-header">
             <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -48,8 +47,7 @@
             <h1 class="section-title">Seller & Fleet Management</h1>
             <p class="section-subtitle">Real-time revenue metrics, inventory health, and instant equipment provisioning for equipment owners & fleet partners.</p>
         </div>
-        
-        <!-- Live Statistics Panel -->
+
         <div class="dashboard-mockup" style="margin-bottom: 2.5rem; max-width: 1000px;">
             <div class="mockup-header">
                 <span>Platform Fleet Analytics</span>
@@ -79,7 +77,6 @@
             </div>
         </div>
 
-        <!-- Operations & Fleet Management Suites -->
         <div style="max-width: 1000px; margin: 0 auto 2.5rem; text-align: left;">
             <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-main);">
                 Depot Operations & Management Suites
@@ -112,16 +109,15 @@
             </div>
         </div>
 
-        <!-- Add New Asset Form -->
         <div class="dashboard-mockup" style="max-width: 1000px;">
             <div class="mockup-header">
                 <span>Provision New Rental Asset</span>
                 <span style="font-size: 0.85rem; color: var(--text-muted);">Instant Marketplace Listing</span>
             </div>
-            
+
             <form id="add-product-form" style="display: flex; gap: 14px; flex-wrap: wrap; text-align: left; margin-top: 10px;">
                 <input type="text" id="p-name" placeholder="Item Name (e.g. DJI Inspire 3 Drone Kit)" required class="auth-input" style="flex: 2; min-width: 240px; margin-bottom: 0;">
-                
+
                 <select id="p-category" class="auth-input" style="flex: 1; min-width: 160px; margin-bottom: 0; cursor: pointer;">
                     <option value="Electronics">Electronics</option>
                     <option value="Outdoors">Outdoors</option>
@@ -130,12 +126,12 @@
                 </select>
 
                 <input type="number" id="p-price" placeholder="Daily Rate (₹)" required class="auth-input" style="flex: 1; min-width: 140px; margin-bottom: 0;">
-                
+
                 <input type="number" id="p-stock" placeholder="Stock Units" required class="auth-input" style="flex: 1; min-width: 120px; margin-bottom: 0;">
-                
+
                 <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">Publish Listing +</button>
             </form>
-            
+
             <div id="admin-msg" style="display: none; margin-top: 15px; padding: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: var(--radius-sm); color: #10b981; font-weight: 600; text-align: center;">
                 ✦ Asset published to Rentique catalog successfully!
             </div>
@@ -144,7 +140,6 @@
         <div id="owner-team-access-root"></div>
     </main>
 
-    <!-- Luxury Rentique Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
@@ -196,7 +191,6 @@
             <span>Crafted with Warm Ivory & Champagne Gold Design System</span>
         </div>
     </footer>
-
 
     <script src="/js/catalog/catalog-data.js" defer></script>
     <script src="/js/catalog/catalog-storage.js" defer></script>

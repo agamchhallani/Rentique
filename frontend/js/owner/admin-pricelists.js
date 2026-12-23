@@ -11,7 +11,6 @@ let pricingState = {
             await fetchOverviewData();
         });
 
-        // Fetch Overview Data from API
         async function fetchOverviewData() {
             try {
                 const res = await fetch('/api/admin/pricelists/overview');
@@ -34,7 +33,6 @@ let pricingState = {
             }
         }
 
-        // Render Overview Summary Stats
         function renderSummaryMetrics(s) {
             document.getElementById('stat-total-pricelists').innerText = s.totalPricelists || 0;
             document.getElementById('stat-active-pricelists').innerText = s.activePricelists || 0;
@@ -42,7 +40,6 @@ let pricingState = {
             document.getElementById('stat-active-rules').innerText = s.activeDiscountRules || 0;
         }
 
-        // Render Pricelist Cards
         function renderPricelistCards() {
             const container = document.getElementById('pricelists-cards-container');
             let filtered = [...pricingState.pricelists];
@@ -118,7 +115,6 @@ let pricingState = {
             renderPricelistCards();
         }
 
-        // Render Discount Rules Table
         function renderDiscountRulesTable() {
             const tbody = document.getElementById('discount-rules-tbody');
             const rules = pricingState.discountRules || [];
@@ -174,6 +170,3 @@ let pricingState = {
                 `;
             }).join('');
         }
-
-        // Calculator engine & CRUD modals live in:
-        // /js/owner/pricelists-calculator.js, /js/owner/pricelists-modals.js

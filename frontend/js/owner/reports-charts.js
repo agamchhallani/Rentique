@@ -1,6 +1,3 @@
-/**
- * Owner Reports Module: Chart.js Visualizations & Utilization Telemetry
- */
 function renderCharts() {
     if (!reportsData) return;
     const isDark = document.body.classList.contains('dark-theme');

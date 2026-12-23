@@ -12,4 +12,3 @@ router.post('/ai/suggest-category', aiLimiter, aiController.suggestCategory);
 router.post('/ai/categorize', aiLimiter, aiController.suggestCategory);
 
 module.exports = router;
-

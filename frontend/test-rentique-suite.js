@@ -1,4 +1,3 @@
-// Comprehensive verification test script for Rentique
 const http = require('http');
 
 function testEndpoint(path, method = 'GET', postData = null, headers = {}) {
@@ -45,7 +44,6 @@ async function runAllTests() {
 
     const results = [];
 
-    // 1. Static Storefront & Smart Rental Routes
     const pages = [
         '/',
         '/products',
@@ -80,7 +78,6 @@ async function runAllTests() {
         }
     }
 
-    // 2. Brand Identity Assets (Logo & CSS)
     console.log('\n--- 2. Testing Brand Identity Assets ---');
     const assets = [
         '/images/rentique-logo.jpg',
@@ -104,7 +101,6 @@ async function runAllTests() {
         }
     }
 
-    // 3. Backend APIs
     console.log('\n--- 3. Testing Backend APIs ---');
     try {
         const health = await testEndpoint('/api/health');
@@ -116,7 +112,6 @@ async function runAllTests() {
         results.push({ test: 'API /api/health', passed: false, detail: e.message });
     }
 
-    // Auth OTP Flow
     try {
         const otpReq = await testEndpoint('/api/auth/send-otp', 'POST', { identifier: 'concierge@rentique.com' });
         const otpJson = JSON.parse(otpReq.body);
@@ -137,7 +132,6 @@ async function runAllTests() {
         results.push({ test: 'Auth OTP Flow', passed: false, detail: e.message });
     }
 
-    // Demand Radar API
     try {
         const demandPost = await testEndpoint('/api/demand-radar/unmet', 'POST', {
             productType: 'Hasselblad Medium Format Camera',
@@ -158,7 +152,6 @@ async function runAllTests() {
         results.push({ test: 'Demand Radar API', passed: false, detail: e.message });
     }
 
-    // Pricing Engine API
     try {
         const pricingRes = await testEndpoint('/api/pricing/calculate', 'POST', {
             durationDays: 5,
