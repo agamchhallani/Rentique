@@ -80,7 +80,9 @@ function _escapeRegex(str) {
 
 async function getProducts(req, res, next) {
   try {
-    const { category, search, minPrice, maxPrice, sort, format, page = 1, limit = 50 } = req.query;
+    const { category: rawCategory, search: rawSearch, minPrice, maxPrice, sort, format, page = 1, limit = 50 } = req.query;
+    const category = typeof rawCategory === 'string' ? rawCategory.trim() : '';
+    const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.max(1, Math.min(200, parseInt(limit, 10) || 50));
     const minP = minPrice !== undefined && minPrice !== '' && Number.isFinite(Number(minPrice)) ? Number(minPrice) : null;

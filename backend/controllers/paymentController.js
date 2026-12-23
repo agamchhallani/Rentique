@@ -31,9 +31,11 @@ function toValidNumber(value) {
 async function resolveQuotationAndAmount(req, quotationId, paymentOption, forcedDemoFlag = null) {
   let quotation = null;
   if (Quotation.db && Quotation.db.readyState === 1 && quotationId) {
-    try {
-      quotation = await Quotation.findById(quotationId).populate('items.productId');
-    } catch (e) { }
+    if (/^[0-9a-fA-F]{24}$/.test(String(quotationId))) {
+      try {
+        quotation = await Quotation.findById(quotationId).populate('items.productId');
+      } catch (e) { }
+    }
     if (!quotation) {
       quotation = await Quotation.findOne({ quotationNumber: String(quotationId).toUpperCase() }).populate('items.productId');
     }

@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const InventoryUnit = require('../models/InventoryUnit');
 const orderStore = require('../services/orderStore');
 const { calculateLateFee } = require('../utils/dateUtils');
+const { isValidObjectId, isDbReady, safeFindById } = require('../middleware/mongoGuard');
 const logger = require('../utils/logger');
 
 function normalizeOperationOrder(rawOrder, now) {
@@ -125,7 +126,7 @@ async function confirmPickup(req, res, next) {
   try {
     const { id } = req.params;
     const memOrder = orderStore.findOrderByIdOrNumber(id);
-    if (memOrder && (!Order.db || Order.db.readyState !== 1)) {
+    if (memOrder) {
       const updated = orderStore.updateOrderStage(id, {
         status: 'WITH_CUSTOMER',
         operationalStage: 'WITH_CUSTOMER',
@@ -135,7 +136,11 @@ async function confirmPickup(req, res, next) {
       return res.json({ success: true, message: 'Equipment picked up and transitioned to WITH_CUSTOMER.', order: updated });
     }
 
-    const order = await Order.findById(id);
+    const order = isDbReady(Order)
+      ? (isValidObjectId(id)
+          ? await safeFindById(Order, id)
+          : await Order.findOne({ orderNumber: String(id).trim().toUpperCase() }))
+      : null;
 
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
@@ -187,7 +192,7 @@ async function processReturn(req, res, next) {
     }
 
     const memOrder = orderStore.findOrderByIdOrNumber(id);
-    if (memOrder && (!Order.db || Order.db.readyState !== 1)) {
+    if (memOrder) {
       const origDep = memOrder.pricing?.securityDeposit || 0;
       const refund = Math.max(0, origDep - Number(damageFee));
       const updated = orderStore.updateOrderStage(id, {
@@ -204,7 +209,11 @@ async function processReturn(req, res, next) {
       });
     }
 
-    const order = await Order.findById(id).populate('items.productId');
+    const order = isDbReady(Order)
+      ? (isValidObjectId(id)
+          ? await safeFindById(Order, id, 'items.productId')
+          : await Order.findOne({ orderNumber: String(id).trim().toUpperCase() }).populate('items.productId'))
+      : null;
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
     }

@@ -4,7 +4,15 @@ const orderStore = require('../services/orderStore');
 const { checkAvailability } = require('../services/availabilityService');
 const { generateRentalContract, generateHandoverSlip } = require('../services/contractService');
 const { addDays, addHours } = require('../utils/dateUtils');
+const { isValidObjectId, isDbReady, safeFindById } = require('../middleware/mongoGuard');
 const logger = require('../utils/logger');
+
+async function findDbOrderSafe(id, populateField = null) {
+  if (!isDbReady(Order) || !id) return null;
+  if (isValidObjectId(id)) return safeFindById(Order, id, populateField);
+  const q = Order.findOne({ orderNumber: String(id).trim().toUpperCase() });
+  return populateField ? q.populate(populateField) : q;
+}
 
 function mapCustomerOrder(raw) {
   const catalog = orderStore.getAllCatalogProducts();
@@ -232,7 +240,7 @@ async function extendOrder(req, res, next) {
       });
     }
 
-    const order = await Order.findById(id).populate('items.productId');
+    const order = await findDbOrderSafe(id, 'items.productId');
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND', message: 'Order not found.' });
     }
@@ -299,7 +307,7 @@ async function extendOrder(req, res, next) {
 async function getOrderContract(req, res, next) {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id);
+    const order = await findDbOrderSafe(id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
     }
@@ -323,7 +331,7 @@ async function getOrderContract(req, res, next) {
 async function getOrderHandoverSlip(req, res, next) {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id);
+    const order = await findDbOrderSafe(id);
     if (!order) {
       return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
     }
@@ -363,8 +371,8 @@ async function payCustomerBalance(req, res, next) {
       return res.json({ success: true, message: `Balance of ₹${paidNow.toLocaleString()} settled successfully.`, order: memOrder });
     }
 
-    if (Order.db && Order.db.readyState === 1) {
-      const order = await Order.findById(id);
+    if (isDbReady(Order)) {
+      const order = await findDbOrderSafe(id);
       if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
       if (!_isOrderOwner(req, order)) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });
@@ -399,8 +407,8 @@ async function payCustomerLateFee(req, res, next) {
       return res.json({ success: true, message: 'Overdue penalty settled successfully.', order: memOrder });
     }
 
-    if (Order.db && Order.db.readyState === 1) {
-      const order = await Order.findById(id);
+    if (isDbReady(Order)) {
+      const order = await findDbOrderSafe(id);
       if (!order) return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
       if (!_isOrderOwner(req, order)) {
         return res.status(403).json({ success: false, error: 'FORBIDDEN', message: 'Access denied for this order.' });

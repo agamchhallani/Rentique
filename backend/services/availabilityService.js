@@ -70,26 +70,19 @@ async function checkAvailability(productId, startDate, endDate, requestedQty = 1
     }
 
     let product = null;
-    if (productId && mongoose.Types.ObjectId.isValid(productId)) {
+    if (productId && /^[0-9a-fA-F]{24}$/.test(String(productId)) && mongoose.Types.ObjectId.isValid(productId)) {
       product = await Product.findById(productId);
     }
     if (!product && productId) {
       product = await Product.findOne({
         $or: [
-          { sku: productId },
-          { serialNumber: productId }
+          { sku: String(productId) },
+          { serialNumber: String(productId) }
         ]
       });
     }
     if (!product) {
-      return {
-        available: true,
-        availableCount: 3,
-        maintenanceUnits: 0,
-        totalUnits: 3,
-        bufferHours: 4,
-        earliestAvailableDate: new Date()
-      };
+      return computeFallbackAvailability(productId, startDate, endDate, requestedQty);
     }
 
     const bufferHours = product.maintenanceBufferHours || 4;

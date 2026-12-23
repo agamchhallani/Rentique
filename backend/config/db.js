@@ -11,12 +11,32 @@ dotenv.config({ path: path.resolve(__dirname, '../../../API_KEYS_VAULT/.env') })
 dotenv.config({ path: path.resolve(__dirname, '../../rentflow-secrets/.env') });
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-// Disable command buffering so queries fail immediately or check connection rather than hanging 10s
+// Safeguards: disable command buffering, strip unknown filter keys, and sanitize $-operators
 mongoose.set('bufferCommands', false);
+mongoose.set('strictQuery', true);
+mongoose.set('sanitizeFilter', true);
 
 let isConnected = false;
+let listenersBound = false;
+
+function bindConnectionListeners() {
+  if (listenersBound) return;
+  listenersBound = true;
+  mongoose.connection.on('disconnected', () => {
+    isConnected = false;
+    logger.warn('⚠️ MongoDB Atlas connection lost — fallback store active until reconnected.');
+  });
+  mongoose.connection.on('reconnected', () => {
+    isConnected = true;
+    logger.info('✅ MongoDB Atlas reconnected.');
+  });
+  mongoose.connection.on('error', (err) => {
+    logger.error('❌ MongoDB connection runtime error:', err.message);
+  });
+}
 
 async function connectDB() {
+  bindConnectionListeners();
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
