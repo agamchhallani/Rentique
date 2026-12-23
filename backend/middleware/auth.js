@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const logger = require('../utils/logger');
 
@@ -24,9 +25,15 @@ async function auth(req, res, next) {
 
     // Optionally populate live user record if DB is connected
     if (decoded.userId && User.db && User.db.readyState === 1) {
-      const user = await User.findById(decoded.userId).select('-otpHash -passwordHash');
-      if (user) {
-        req.user = user;
+      try {
+        const user = mongoose.Types.ObjectId.isValid(String(decoded.userId))
+          ? await User.findById(decoded.userId).select('-otpHash -passwordHash')
+          : (decoded.email ? await User.findOne({ email: String(decoded.email).toLowerCase() }).select('-otpHash -passwordHash') : null);
+        if (user) {
+          req.user = user;
+        }
+      } catch (dbErr) {
+        logger.warn('Optional auth user DB lookup skipped:', dbErr.message);
       }
     }
 

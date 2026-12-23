@@ -90,38 +90,46 @@ async function createQuotation(req, res, next) {
     const quotationNumber = `QT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
     let quotation = null;
-    if (Quotation.db && Quotation.db.readyState === 1) {
-      quotation = await Quotation.create({
-        quotationNumber,
-        userId: req.user?._id || req.user?.userId || null,
-        customerDetails: {
-          name: customerDetails.name || req.user?.name || 'Guest Renter',
-          email: customerDetails.email || req.user?.email || '',
-          phone: customerDetails.phone || req.user?.phone || ''
-        },
-        items: [{
-          productId: product._id,
-          productName: product.name,
-          quantity: pricing.quantity,
-          durationDays: pricing.durationDays,
-          dailyRate: pricing.dailyRate,
-          baseAmount: pricing.grossRental,
-          discountAmount: pricing.totalDiscounts,
-          depositAmount: pricing.securityDeposit,
-          lineTotal: pricing.netRentalFee,
-          accessories: selectedAccessories
-        }],
-        subtotal: pricing.subtotal,
-        durationDiscount: pricing.durationTier?.discount || 0,
-        segmentDiscount: pricing.segment?.discount || 0,
-        ruleDiscount: pricing.promotionalRule?.discount || 0,
-        securityDeposit: pricing.securityDeposit,
-        totalPayable: pricing.totalPayable,
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
-        status: 'DRAFT',
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
-      });
+    const rawUid = req.user?._id || req.user?.userId || null;
+    const validUserId = rawUid && mongoose.Types.ObjectId.isValid(String(rawUid)) ? rawUid : null;
+    const validProductId = product._id && mongoose.Types.ObjectId.isValid(String(product._id)) ? product._id : null;
+
+    if (Quotation.db && Quotation.db.readyState === 1 && validProductId) {
+      try {
+        quotation = await Quotation.create({
+          quotationNumber,
+          userId: validUserId,
+          customerDetails: {
+            name: customerDetails.name || req.user?.name || 'Guest Renter',
+            email: customerDetails.email || req.user?.email || '',
+            phone: customerDetails.phone || req.user?.phone || ''
+          },
+          items: [{
+            productId: validProductId,
+            productName: product.name,
+            quantity: pricing.quantity,
+            durationDays: pricing.durationDays,
+            dailyRate: pricing.dailyRate,
+            baseAmount: pricing.grossRental,
+            discountAmount: pricing.totalDiscounts,
+            depositAmount: pricing.securityDeposit,
+            lineTotal: pricing.netRentalFee,
+            accessories: selectedAccessories
+          }],
+          subtotal: pricing.subtotal,
+          durationDiscount: pricing.durationTier?.discount || 0,
+          segmentDiscount: pricing.segment?.discount || 0,
+          ruleDiscount: pricing.promotionalRule?.discount || 0,
+          securityDeposit: pricing.securityDeposit,
+          totalPayable: pricing.totalPayable,
+          startDate: new Date(startDate),
+          endDate: new Date(endDate),
+          status: 'DRAFT',
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+        });
+      } catch (dbErr) {
+        logger.warn(`Quotation DB persist skipped (using fallback store): ${dbErr.message}`);
+      }
     }
 
     const fallbackRecord = {
