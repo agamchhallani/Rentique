@@ -37,8 +37,7 @@ RENTFLOW_FOR_GITPUSH/
 │   ├── services/         # Email (Nodemailer), PDF, Export, AI (Gemini)
 │   └── server.js         # Central Express application entry point
 │
-├── .gitignore            # Unified rules preventing secret, cache, and model leaks
-└── .env.example          # Single unified configuration template with placeholder keys
+└── .gitignore            # Unified rules preventing secret, cache, and model leaks
 ```
 
 ---
@@ -75,11 +74,7 @@ RENTFLOW_FOR_GITPUSH/
 - **MongoDB Atlas** account (or local MongoDB)
 
 ### 2. Configure Environment Variables
-1. Copy `.env.example` to `backend/.env`:
-   ```bash
-   cp .env.example backend/.env
-   ```
-2. Open `backend/.env` and paste your credentials from the `API_KEYS_VAULT` folder.
+Place your `.env` configuration inside `API_KEYS_VAULT/.env` (outside the Git repository) or `backend/.env` with `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, and `SMTP_*` keys.
 
 ### 3. Start Unified Server (Backend + Frontend)
 ```bash

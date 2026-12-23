@@ -27,7 +27,7 @@ docs/  reports/  models/ (generated, git-ignored)  data/ (git-ignored)
 cd C:\Rentique_AI                                   # wherever you unzip this
 py -m venv .venv ; .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip ; python -m pip install -r requirements.txt
-Copy-Item ..\..\.env.example .env                     # or configure RENTIQUE_AI_* in root .env
+# set RENTIQUE_AI_API_KEY in .env (never commit .env)
 # put your CSVs in .\data\
 python scripts\train_text.py --csv data\productsclassified.csv --title name --desc fulldescription --label Classification --group itemid
 python scripts\train_price.py --kind furniture --csv data\Furniture_Price_Prediction.csv

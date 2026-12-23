@@ -8,7 +8,6 @@
 .env
 .env.*
 *.env
-!.env.example
 API_KEYS_VAULT/
 rentflow-secrets/
 secrets/
