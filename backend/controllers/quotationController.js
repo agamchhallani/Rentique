@@ -73,13 +73,20 @@ async function createQuotation(req, res, next) {
 
     const segment = req.user?.customerSegment || customerSegment || 'Standard';
 
+    const safeAccessories = Array.isArray(selectedAccessories)
+      ? selectedAccessories
+          .slice(0, 20)
+          .map(a => (typeof a === 'string' ? a.trim().slice(0, 80) : (a && typeof a === 'object' ? { id: String(a.id || '').slice(0, 40), name: String(a.name || '').slice(0, 80), dailyRate: Number(a.dailyRate) || 0 } : null)))
+          .filter(Boolean)
+      : [];
+
     const pricing = await calculatePrice({
       product,
       startDate,
       endDate,
       quantity,
       customerSegment: segment,
-      selectedAccessories
+      selectedAccessories: safeAccessories
     });
 
     const quotationNumber = `QT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -109,7 +116,7 @@ async function createQuotation(req, res, next) {
             discountAmount: pricing.totalDiscounts,
             depositAmount: pricing.securityDeposit,
             lineTotal: pricing.netRentalFee,
-            accessories: selectedAccessories
+            accessories: safeAccessories
           }],
           subtotal: pricing.subtotal,
           durationDiscount: pricing.durationTier?.discount || 0,
@@ -149,7 +156,7 @@ async function createQuotation(req, res, next) {
         discountAmount: pricing.totalDiscounts,
         depositAmount: pricing.securityDeposit,
         lineTotal: pricing.netRentalFee,
-        accessories: selectedAccessories
+        accessories: safeAccessories
       }],
       subtotal: pricing.subtotal,
       durationDays: pricing.durationDays,

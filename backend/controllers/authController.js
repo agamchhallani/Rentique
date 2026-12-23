@@ -54,9 +54,10 @@ setInterval(() => {
 }, 5 * 60 * 1000).unref();
 
 function shouldExposeOtpPreview(deliveryStatus) {
-  return process.env.NODE_ENV !== 'production' ||
+  return process.env.NODE_ENV !== 'production' && (
     deliveryStatus?.provider === 'Simulated' ||
-    deliveryStatus?.success === false;
+    deliveryStatus?.success === false
+  );
 }
 
 async function consumeOtpForIdentifier(cleanIdentifier, rawOtp) {
@@ -233,7 +234,8 @@ async function sendOtp(req, res, next) {
       logger.warn(`⚠️ Database save for OTP skipped (using memory cache): ${dbErr.message}`);
     }
 
-    logger.info(`🔑 6-digit OTP Generated for ${cleanIdentifier}: [${otp}] (Active pool count: ${currentList.length})`);
+    const logOtp = process.env.NODE_ENV === 'production' ? '******' : otp;
+    logger.info(`🔑 6-digit OTP Generated for ${cleanIdentifier}: [${logOtp}] (Active pool count: ${currentList.length})`);
 
     logger.info(`📨 Initiating real email delivery to ${cleanIdentifier}...`);
     const deliveryStatus = await sendOtpEmail(cleanIdentifier, otp);
@@ -435,11 +437,11 @@ async function register(req, res, next) {
       });
     }
 
-    if (!password || typeof password !== 'string' || password.length < 6) {
+    if (!password || typeof password !== 'string' || password.length < 6 || password.length > 128) {
       return res.status(400).json({
         success: false,
         error: 'INVALID_PASSWORD',
-        message: 'Password must be at least 6 characters long.'
+        message: 'Password must be between 6 and 128 characters long.'
       });
     }
 
@@ -565,7 +567,7 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
+    if (!email || typeof email !== 'string' || !password || typeof password !== 'string' || password.length > 128) {
       return res.status(400).json({
         success: false,
         error: 'INVALID_INPUT',
@@ -648,6 +650,9 @@ async function googleAuth(req, res, next) {
     let googleId = '';
 
     if (credential && typeof credential === 'string') {
+      if (credential.length > 8192) {
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Malformed Google ID token.' });
+      }
       let parsedPayload = null;
       try {
         const parts = credential.split('.');
@@ -661,24 +666,39 @@ async function googleAuth(req, res, next) {
         return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Malformed Google ID token.' });
       }
       const iss = String(parsedPayload.iss || '');
-      if (iss && iss !== 'https://accounts.google.com' && iss !== 'accounts.google.com') {
+      if (iss !== 'https://accounts.google.com' && iss !== 'accounts.google.com') {
         return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Untrusted Google token issuer.' });
       }
-      if (parsedPayload.exp && Number(parsedPayload.exp) <= Math.floor(Date.now() / 1000)) {
+      if (!parsedPayload.exp || Number(parsedPayload.exp) <= Math.floor(Date.now() / 1000)) {
         return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Google token has expired. Please sign in again.' });
       }
       const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
       if (configuredClientId && parsedPayload.aud && String(parsedPayload.aud) !== configuredClientId) {
         return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_AUDIENCE', message: 'Google token audience mismatch.' });
       }
-      if (parsedPayload.email_verified === false) {
-        return res.status(401).json({ success: false, error: 'UNVERIFIED_GOOGLE_EMAIL', message: 'Google account email is not verified.' });
+      try {
+        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, {
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!verifyRes.ok) {
+          return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Google signature verification failed.' });
+        }
+        const verifiedClaims = await verifyRes.json();
+        if (configuredClientId && String(verifiedClaims.aud || '') !== configuredClientId) {
+          return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_AUDIENCE', message: 'Verified Google token audience mismatch.' });
+        }
+        if (verifiedClaims.email_verified === false || verifiedClaims.email_verified === 'false') {
+          return res.status(401).json({ success: false, error: 'UNVERIFIED_GOOGLE_EMAIL', message: 'Google account email is not verified.' });
+        }
+        parsedPayload = { ...parsedPayload, ...verifiedClaims };
+      } catch (verifyErr) {
+        return res.status(401).json({ success: false, error: 'INVALID_GOOGLE_TOKEN', message: 'Unable to cryptographically verify Google token.' });
       }
       userEmail = (parsedPayload.email || '').trim().toLowerCase();
       userName = parsedPayload.name || parsedPayload.given_name || (userEmail ? userEmail.split('@')[0] : 'Google User');
       userPicture = parsedPayload.picture || userPicture;
       googleId = parsedPayload.sub || '';
-      logger.info(`✨ Successfully validated Google JWT claims for: ${userEmail}`);
+      logger.info(`✨ Cryptographically verified Google token for: ${userEmail}`);
     }
 
     if (!userEmail && email && typeof email === 'string') {
@@ -716,7 +736,8 @@ async function googleAuth(req, res, next) {
         expiresAt: expiresAt
       });
 
-      logger.info(`🔑 Compulsory Gmail OTP generated for ${userEmail}: [${generatedOtp}]`);
+      const logGoogleOtp = process.env.NODE_ENV === 'production' ? '******' : generatedOtp;
+      logger.info(`🔑 Compulsory Gmail OTP generated for ${userEmail}: [${logGoogleOtp}]`);
       const deliveryStatus = await sendOtpEmail(userEmail, generatedOtp);
       const exposePreview = shouldExposeOtpPreview(deliveryStatus);
 

@@ -45,7 +45,23 @@ app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 app.use(helmet({
-  contentSecurityPolicy: false,
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://accounts.google.com', 'https://apis.google.com', 'https://cdn.jsdelivr.net', 'https://cdn.tailwindcss.com', 'https://unpkg.com'],
+      scriptSrcAttr: ["'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: ["'self'", 'https://accounts.google.com', 'https://oauth2.googleapis.com', 'http://localhost:*', 'http://127.0.0.1:*'],
+      frameSrc: ["'self'", 'https://accounts.google.com'],
+      frameAncestors: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      upgradeInsecureRequests: null
+    }
+  },
   crossOriginResourcePolicy: false,
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   frameguard: { action: 'sameorigin' },
@@ -69,7 +85,10 @@ app.use(cors({
     if (process.env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('CORS origin not allowed'));
+    const corsErr = new Error('CORS origin not allowed');
+    corsErr.statusCode = 403;
+    corsErr.code = 'CORS_ORIGIN_DENIED';
+    return callback(corsErr);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -137,8 +156,12 @@ app.use((req, res, next) => {
   const reqPath = (req.path || '').toLowerCase();
   if (
     reqPath.startsWith('/rentique_ai') ||
+    reqPath.startsWith('/admin/rentique_ai') ||
     reqPath.includes('/.') ||
-    /\.(py|pyc|pyo|pt|pth|joblib|pkl|env|log|sqlite|db)$/i.test(reqPath)
+    reqPath === '/test-rentique-suite.js' ||
+    reqPath === '/main_plan.md' ||
+    /^\/(package(-lock)?\.json|tsconfig\.json|.*test-.*\.js)$/i.test(reqPath) ||
+    /\.(py|pyc|pyo|pt|pth|joblib|pkl|env|log|sqlite|db|md|sh|ps1|bat|ya?ml|toml|bak)$/i.test(reqPath)
   ) {
     return res.status(404).send('Not found');
   }

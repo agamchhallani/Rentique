@@ -264,17 +264,20 @@ async function processReturn(req, res, next) {
 
 async function completeTurnaround(req, res, next) {
   try {
-    const { unitId } = req.params;
+    const cleanUnitId = String(req.params.unitId || '').trim().toUpperCase().slice(0, 64);
+    if (!cleanUnitId) {
+      return res.status(400).json({ success: false, error: 'INVALID_UNIT_ID' });
+    }
     if (!InventoryUnit.db || InventoryUnit.db.readyState !== 1) {
-      orderStore.setUnitStatus(unitId, 'AVAILABLE');
+      orderStore.setUnitStatus(cleanUnitId, 'AVAILABLE');
       return res.json({
         success: true,
-        message: `Unit ${unitId.toUpperCase()} has been released and is now AVAILABLE.`,
-        unit: { unitId: unitId.toUpperCase(), status: 'AVAILABLE' }
+        message: `Unit ${cleanUnitId} has been released and is now AVAILABLE.`,
+        unit: { unitId: cleanUnitId, status: 'AVAILABLE' }
       });
     }
 
-    const unit = await InventoryUnit.findOne({ unitId: unitId.toUpperCase() });
+    const unit = await InventoryUnit.findOne({ unitId: cleanUnitId });
     if (!unit) {
       return res.status(404).json({ success: false, error: 'UNIT_NOT_FOUND' });
     }
@@ -329,9 +332,9 @@ async function quickDispatch(req, res, next) {
       gatewayOrderId: `qd_${Date.now().toString(36)}`,
       gatewayPaymentId: `QD-${Date.now().toString(36).toUpperCase()}`,
       customerDetails: {
-        name: customerName || 'Walk-In Customer',
-        email: customerEmail || 'walkin@rentique.in',
-        phone: customerPhone || ''
+        name: String(customerName || 'Walk-In Customer').trim().slice(0, 120),
+        email: String(customerEmail || 'walkin@rentique.in').trim().toLowerCase().slice(0, 120),
+        phone: String(customerPhone || '').trim().slice(0, 30)
       },
       items: [{
         productId: String(productId || '1'),

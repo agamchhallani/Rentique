@@ -5,6 +5,9 @@ const User = require('../models/User');
 const logger = require('../utils/logger');
 
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  logger.warn('⚠️ JWT_SECRET is not set in production; ephemeral key generated at startup.');
+}
 
 async function auth(req, res, next) {
   try {
@@ -18,7 +21,21 @@ async function auth(req, res, next) {
     }
 
     const token = authHeader.split(' ')[1];
+    if (!token || token.length > 4096) {
+      return res.status(401).json({
+        success: false,
+        error: 'INVALID_TOKEN',
+        message: 'Session has expired or token is invalid. Please log in again.'
+      });
+    }
     const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    if (!decoded || (!decoded.userId && !decoded.email)) {
+      return res.status(401).json({
+        success: false,
+        error: 'INVALID_TOKEN',
+        message: 'Token claims missing required subject identity.'
+      });
+    }
 
     req.user = decoded;
 
@@ -54,7 +71,11 @@ function optionalAuth(req, res, next) {
 
   try {
     const token = authHeader.split(' ')[1];
-    req.user = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    if (!token || token.length > 4096) return next();
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    if (decoded && (decoded.userId || decoded.email)) {
+      req.user = decoded;
+    }
   } catch (e) {
 
   }

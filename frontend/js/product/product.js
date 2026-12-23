@@ -466,7 +466,8 @@ async function initProductPage() {
                     validationBox.style.color = '#dc2626';
                     validationBox.style.fontWeight = '600';
                     const blockedDateStr = conflictCheck.blockedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                    validationBox.innerHTML = `🔒 <strong>Reservation Blocked:</strong> Selected schedule overlaps with ${blockedDateStr}, which is already reserved by another buyer (${conflictCheck.label}). Another buyer cannot select this date.`;
+                    const _esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+                    validationBox.innerHTML = `🔒 <strong>Reservation Blocked:</strong> Selected schedule overlaps with ${_esc(blockedDateStr)}, which is already reserved by another buyer (${_esc(conflictCheck.label)}). Another buyer cannot select this date.`;
                     const btnCont = document.getElementById('btn-continue-quotation');
                     if (btnCont) btnCont.disabled = true;
                     renderCalendar();
@@ -696,8 +697,9 @@ async function initProductPage() {
                         const status = getReservedStatus(picked);
                         if (status.isBlocked) {
                             const dateStr = picked.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                            const _esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
                             if (hintText) {
-                                hintText.innerHTML = `<span style="color: #dc2626; font-weight: 700;">🔒 Unavailable Date:</span> ${dateStr} is already booked by another buyer (${status.label}). Another buyer cannot select this date.`;
+                                hintText.innerHTML = `<span style="color: #dc2626; font-weight: 700;">🔒 Unavailable Date:</span> ${_esc(dateStr)} is already booked by another buyer (${_esc(status.label)}). Another buyer cannot select this date.`;
                             }
                             cell.classList.add('range-conflict');
                             setTimeout(() => cell.classList.remove('range-conflict'), 700);

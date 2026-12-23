@@ -16,7 +16,7 @@ router.post('/google/config', auth, requireAdmin, authController.saveGoogleConfi
 router.get('/google/accounts', optionalAuth, authController.getRecentGoogleAccounts);
 
 router.post('/send-otp', otpLimiter, authController.sendOtp);
-router.post('/verify-otp', authController.verifyOtp);
+router.post('/verify-otp', authAttemptLimiter, authController.verifyOtp);
 router.get('/verification-status', auth, authController.getVerificationStatus);
 
 router.post('/forgot-password', otpLimiter, authController.forgotPassword);
@@ -24,7 +24,7 @@ router.post('/reset-password', authAttemptLimiter, authController.resetPassword)
 
 router.get('/appwrite/config', authController.getAppwriteStatus);
 router.post('/appwrite/send-otp', otpLimiter, authController.appwriteSendOtp);
-router.post('/appwrite/verify-otp', authController.appwriteVerifyOtp);
+router.post('/appwrite/verify-otp', authAttemptLimiter, authController.appwriteVerifyOtp);
 
 router.get('/me', auth, authController.getMe);
 

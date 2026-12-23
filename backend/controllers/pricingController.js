@@ -266,14 +266,21 @@ async function getPricelistsOverview(req, res, next) {
 async function createPricelist(req, res, next) {
   try {
     const { name, segment, discountPercent, validFrom, validTo, durationRules, description } = req.body || {};
+    const cleanName = String(name || '').trim().slice(0, 120);
+    if (!cleanName) {
+      return res.status(400).json({ success: false, error: 'INVALID_NAME', message: 'Pricelist name is required.' });
+    }
     const discPct = Number(discountPercent ?? 0);
     if (!Number.isFinite(discPct) || discPct < 0 || discPct > 100) {
       return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'discountPercent must be between 0 and 100.' });
     }
+    if (validFrom && validTo && new Date(validFrom) > new Date(validTo)) {
+      return res.status(400).json({ success: false, error: 'INVALID_DATE_RANGE', message: 'validFrom must be before or equal to validTo.' });
+    }
 
     if (Pricelist.db && Pricelist.db.readyState === 1) {
       const pricelist = await Pricelist.create({
-        name,
+        name: cleanName,
         segment: segment || 'ALL',
         discountPercent: discPct,
         validFrom: validFrom ? new Date(validFrom) : new Date(),
@@ -287,7 +294,7 @@ async function createPricelist(req, res, next) {
     const vt = fmtDate(validTo, '2026-12-31');
     const created = {
       id: `pl-${crypto.randomBytes(3).toString('hex')}`,
-      name: String(name || 'Custom Pricelist').trim(),
+      name: cleanName || 'Custom Pricelist',
       segment: segment || 'Standard',
       discountPercent: Number(discountPercent) || 0,
       validFrom: vf,
@@ -402,9 +409,17 @@ async function createDiscountRule(req, res, next) {
   try {
     const { name, type, value, targetSegment, targetCategory, minDurationDays, startDate, endDate, description } = req.body || {};
     const ruleType = String(type || 'PERCENTAGE').toUpperCase();
+    if (ruleType !== 'PERCENTAGE' && ruleType !== 'FIXED') {
+      return res.status(400).json({ success: false, error: 'INVALID_RULE_TYPE', message: 'type must be PERCENTAGE or FIXED.' });
+    }
     const ruleVal = Number(value ?? 0);
-    if (!Number.isFinite(ruleVal) || ruleVal < 0 || (ruleType === 'PERCENTAGE' && ruleVal > 100)) {
-      return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: 'Discount value must be non-negative (and <= 100 for percentage).' });
+    const maxAllowedVal = ruleType === 'PERCENTAGE' ? 100 : 1000000;
+    if (!Number.isFinite(ruleVal) || ruleVal < 0 || ruleVal > maxAllowedVal) {
+      return res.status(400).json({ success: false, error: 'INVALID_DISCOUNT', message: `Discount value must be between 0 and ${maxAllowedVal}.` });
+    }
+    const parsedMinDays = minDurationDays === undefined ? 1 : Number(minDurationDays);
+    if (!Number.isFinite(parsedMinDays) || parsedMinDays < 1 || parsedMinDays > 3650) {
+      return res.status(400).json({ success: false, error: 'INVALID_DURATION', message: 'minDurationDays must be between 1 and 3650.' });
     }
 
     if (DiscountRule.db && DiscountRule.db.readyState === 1) {

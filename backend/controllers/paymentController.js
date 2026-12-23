@@ -49,9 +49,18 @@ async function resolveQuotationAndAmount(req, quotationId, paymentOption, forced
     err.code = 'INVALID_AMOUNT';
     throw err;
   }
-  const isDemoPayment = forcedDemoFlag !== null
+  const persistedPaidQuote = Boolean(quotation && typeof quotation.save === 'function' && Number(quotation.totalPayable) > 0);
+  const requestedDemo = forcedDemoFlag !== null
     ? Boolean(forcedDemoFlag)
     : Boolean(req.body.demoMode || req.body.isDemo || explicitAmount === 0);
+
+  if (persistedPaidQuote && requestedDemo) {
+    const err = new Error('Cannot downgrade a non-zero persisted quotation to demo payment.');
+    err.statusCode = 400;
+    err.code = 'DEMO_DOWNGRADE_BLOCKED';
+    throw err;
+  }
+  const isDemoPayment = requestedDemo;
 
   if (!quotation) {
     const fallbackTotal = explicitAmount ?? toValidNumber(req.body.quotation?.totalPayable) ?? 14450;
@@ -386,9 +395,12 @@ async function verifyYoupiPayment(req, res, next) {
       });
     }
 
-    const cleanUtr = String(utr || session.utr || '').trim();
+    const cleanUtr = String(utr || session.utr || '').trim().slice(0, 64);
     const isDemoZero = Boolean(session.isDemo && Number(session.amount) === 0);
-    const selfConfirmed = Boolean(req.body.confirmPaid || req.body.selfConfirmed || cleanUtr === '' || cleanUtr.length >= 1);
+    const hasValidUtr = cleanUtr.length >= 6 && /^[a-zA-Z0-9_-]+$/.test(cleanUtr);
+    const selfConfirmed = isDemoZero
+      ? Boolean(req.body.confirmPaid === true || req.body.selfConfirmed === true)
+      : Boolean(hasValidUtr || req.body.confirmPaid === true || req.body.selfConfirmed === true);
 
     if (!selfConfirmed) {
       return res.status(400).json({

@@ -16,8 +16,8 @@ router.get('/config', (req, res) => {
 
 router.post('/youpi/create-session', auth, paymentLimiter, paymentController.createYoupiPaymentSession);
 router.get('/youpi/session/:sessionId', auth, paymentController.getYoupiSessionStatus);
-router.post('/youpi/verify', auth, paymentController.verifyYoupiPayment);
-router.post('/youpi/demo-simulate', auth, paymentController.simulateYoupiDemoPayment);
-router.post('/youpi/webhook', paymentController.handleYoupiWebhook);
+router.post('/youpi/verify', auth, paymentLimiter, paymentController.verifyYoupiPayment);
+router.post('/youpi/demo-simulate', auth, paymentLimiter, paymentController.simulateYoupiDemoPayment);
+router.post('/youpi/webhook', paymentLimiter, paymentController.handleYoupiWebhook);
 
 module.exports = router;
