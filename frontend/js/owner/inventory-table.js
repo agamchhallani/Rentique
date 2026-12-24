@@ -93,7 +93,7 @@ function renderInventoryTable() {
                 <td><span class="item-sku">${esc(p.sku || 'SKU-' + p.id)}</span></td>
                 <td style="font-weight: 700;">${Number(p.totalStock || p.stockCount || 1)} Units</td>
                 <td><span class="badge-pill badge-available">${Number(p.availableUnits || 0)} Ready</span></td>
-                <td><span class="badge-pill ${p.reservedUnits ? 'badge-reserved' : ''}">${Number(p.reservedUnits || 0)}</span></td>
+                <td><span class="badge-pill ${p.reservedUnits ? 'badge-reserved' : ''}">${Number(p.reservedUnits || 0)}${p.pendingUnits > 0 ? ` (${Number(p.pendingUnits)} held)` : ''}</span></td>
                 <td><span class="badge-pill ${p.withCustomerUnits ? 'badge-customer' : ''}">${Number(p.withCustomerUnits || 0)}</span></td>
                 <td>${isRentableBadge}</td>
                 <td>

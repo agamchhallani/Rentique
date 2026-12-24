@@ -28,7 +28,7 @@ function computeFallbackAvailability(productId, startDate, endDate, requestedQty
   let bookedUnits = 0;
 
   if (!Number.isNaN(reqStart.getTime()) && !Number.isNaN(reqEnd.getTime())) {
-    const activeStatuses = new Set(['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE']);
+    const activeStatuses = new Set(['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE']);
     orderStore.getOrders().forEach((ord) => {
       if (!activeStatuses.has(ord.status)) return;
       const oStart = new Date(ord.startDate);
@@ -89,7 +89,7 @@ async function checkAvailability(productId, startDate, endDate, requestedQty = 1
 
     const conflictingOrders = await Order.find({
       'items.productId': product._id,
-      status: { $in: ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
+      status: { $in: ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
       startDate: { $lt: bufferEnd },
       bufferEndDate: { $gt: start }
     }).select('items.unitId');
@@ -154,7 +154,7 @@ async function reserveUnitsWithConcurrency({
 
   const query = {
     'items.productId': productId,
-    status: { $in: ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
+    status: { $in: ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'] },
     startDate: { $lt: bufferEnd },
     bufferEndDate: { $gt: start }
   };

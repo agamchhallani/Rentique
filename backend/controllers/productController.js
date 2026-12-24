@@ -128,7 +128,7 @@ async function getProducts(req, res, next) {
         .lean();
 
       for (const prod of products) {
-        const availableUnits = await InventoryUnit.countDocuments({
+        const availableUnitsRaw = await InventoryUnit.countDocuments({
           productId: prod._id,
           status: 'AVAILABLE'
         });
@@ -136,9 +136,13 @@ async function getProducts(req, res, next) {
           productId: prod._id,
           status: 'MAINTENANCE'
         });
+        const holds = orderStore.getActiveHoldCountsForProduct(prod);
+        const holdOverlay = holds.pending;
 
         prod.id = String(prod._id);
-        prod.availableUnits = availableUnits;
+        prod.availableUnits = Math.max(0, availableUnitsRaw - holdOverlay);
+        prod.pendingUnits = holds.pending;
+        prod.reservedUnits = holds.reserved + holds.pending;
         prod.maintenanceUnits = maintenanceUnits;
         prod.price = prod.dailyRate;
         prod.stock = prod.stockCount;
@@ -147,15 +151,22 @@ async function getProducts(req, res, next) {
 
     if (!products || products.length === 0) {
 
-      let filtered = orderStore.getAllCatalogProducts().map((p, idx) => ({
-        ...p,
-        _id: p._id || ('seed_prod_' + (idx + 1)),
-        id: p.id || p.sku || ('PROD-' + (idx + 1)),
-        availableUnits: p.availableUnits ?? p.stockCount ?? 4,
-        maintenanceUnits: p.maintenanceUnits ?? 0,
-        price: p.dailyRate || 3500,
-        stock: p.stockCount || 4
-      }));
+      let filtered = orderStore.getAllCatalogProducts().map((p, idx) => {
+        const totalStock = Number(p.stockCount ?? 4);
+        const holds = orderStore.getActiveHoldCountsForProduct(p);
+        const avail = Math.max(0, totalStock - holds.totalHeld - Number(p.maintenanceUnits || 0));
+        return {
+          ...p,
+          _id: p._id || ('seed_prod_' + (idx + 1)),
+          id: p.id || p.sku || ('PROD-' + (idx + 1)),
+          availableUnits: avail,
+          pendingUnits: holds.pending,
+          reservedUnits: holds.reserved + holds.pending,
+          maintenanceUnits: p.maintenanceUnits ?? 0,
+          price: p.dailyRate || 3500,
+          stock: totalStock
+        };
+      });
 
       if (category && category !== 'All' && category !== 'all' && category !== 'ALL') {
         filtered = filtered.filter(p => p.category && p.category.toLowerCase() === category.toLowerCase());
@@ -219,18 +230,23 @@ async function getProductById(req, res, next) {
       );
 
       if (foundSeed) {
+        const totalStock = Number(foundSeed.stockCount || 4);
+        const holds = orderStore.getActiveHoldCountsForProduct(foundSeed);
+        const avail = Math.max(0, totalStock - holds.totalHeld);
         product = {
           ...foundSeed,
           _id: 'seed_' + foundSeed.sku,
           id: foundSeed.sku,
           units: [
-            { unitId: `${foundSeed.sku}-U1`, status: 'AVAILABLE', serialNumber: 'SN-001' },
-            { unitId: `${foundSeed.sku}-U2`, status: 'AVAILABLE', serialNumber: 'SN-002' }
+            { unitId: `${foundSeed.sku}-U1`, status: holds.totalHeld > 0 ? 'RESERVED' : 'AVAILABLE', serialNumber: 'SN-001' },
+            { unitId: `${foundSeed.sku}-U2`, status: holds.totalHeld > 1 ? 'RESERVED' : 'AVAILABLE', serialNumber: 'SN-002' }
           ],
-          availableUnits: foundSeed.stockCount || 4,
+          availableUnits: avail,
+          pendingUnits: holds.pending,
+          reservedUnits: holds.reserved + holds.pending,
           maintenanceUnits: 0,
           price: foundSeed.dailyRate,
-          stock: foundSeed.stockCount || 4
+          stock: totalStock
         };
       }
     }
@@ -245,8 +261,11 @@ async function getProductById(req, res, next) {
 
     if (!product.units && Product.db && Product.db.readyState === 1) {
       const units = await InventoryUnit.find({ productId: product._id }).lean();
+      const holds = orderStore.getActiveHoldCountsForProduct(product);
       product.units = units;
-      product.availableUnits = units.filter(u => u.status === 'AVAILABLE').length;
+      product.availableUnits = Math.max(0, units.filter(u => u.status === 'AVAILABLE').length - holds.pending);
+      product.pendingUnits = holds.pending;
+      product.reservedUnits = units.filter(u => u.status === 'RESERVED').length + holds.pending;
       product.maintenanceUnits = units.filter(u => u.status === 'MAINTENANCE').length;
     }
 
@@ -317,49 +336,47 @@ async function getAdminInventory(req, res, next) {
       overdueUnits = await InventoryUnit.countDocuments({ status: 'OVERDUE' });
 
       for (const prod of products) {
-        const uAvail = await InventoryUnit.countDocuments({ productId: prod._id, status: 'AVAILABLE' });
+        const uAvailRaw = await InventoryUnit.countDocuments({ productId: prod._id, status: 'AVAILABLE' });
+        const uRes = await InventoryUnit.countDocuments({ productId: prod._id, status: 'RESERVED' });
+        const uCust = await InventoryUnit.countDocuments({ productId: prod._id, status: 'WITH_CUSTOMER' });
         const uMaint = await InventoryUnit.countDocuments({ productId: prod._id, status: 'MAINTENANCE' });
+        const holds = orderStore.getActiveHoldCountsForProduct(prod);
+        const holdOverlay = holds.pending;
+        const effectiveAvail = Math.max(0, uAvailRaw - holdOverlay);
         prod.id = String(prod._id);
-        prod.availableUnits = uAvail;
+        prod.availableUnits = effectiveAvail;
+        prod.reservedUnits = uRes + holds.pending;
+        prod.pendingUnits = holds.pending;
+        prod.withCustomerUnits = uCust;
         prod.maintenanceUnits = uMaint;
+        if (holdOverlay > 0) {
+          availableUnits = Math.max(0, availableUnits - Math.min(uAvailRaw, holdOverlay));
+          reservedUnits += Math.min(uAvailRaw, holdOverlay);
+        }
       }
     }
 
     if (products.length === 0 && Array.isArray(SEED_PRODUCTS)) {
-      const liveOrders = orderStore.getOrders();
-      const reservedByProduct = {};
-      liveOrders.forEach(o => {
-        if (['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'].includes(o.status)) {
-          (o.items || []).forEach(it => {
-            const qty = it.quantity || 1;
-            const keyId = String(it.productId || '');
-            const keyName = String(it.productName || '').toLowerCase();
-            if (keyId) reservedByProduct[keyId] = (reservedByProduct[keyId] || 0) + qty;
-            if (keyName) reservedByProduct[keyName] = (reservedByProduct[keyName] || 0) + qty;
-          });
-        }
-      });
-
       const catalogList = orderStore.getAllCatalogProducts();
       const seedUnits = orderStore.buildDefaultSeedUnits();
       products = catalogList.map((p, idx) => {
         const pid = String(p.id || idx + 1);
         const stock = Number(p.stockCount || 3);
-        const resCount = Math.max(
-          reservedByProduct[pid] || 0,
-          reservedByProduct[String(p.sku || '')] || 0,
-          reservedByProduct[String(p.name || '').toLowerCase()] || 0
-        );
+        const holds = orderStore.getActiveHoldCountsForProduct(p);
         const maintCount = seedUnits.filter(u => String(u.productId) === pid && u.status === 'MAINTENANCE').length;
-        const avail = Math.max(0, stock - resCount - maintCount);
+        const avail = Math.max(0, stock - holds.totalHeld - maintCount);
         totalPhysicalUnits += stock;
         availableUnits += avail;
-        reservedUnits += Math.min(stock, resCount);
+        reservedUnits += Math.min(stock, holds.reserved + holds.pending);
+        withCustomerUnits += Math.min(stock, holds.withCustomer);
         return {
           ...p,
           id: pid,
           _id: pid,
           availableUnits: avail,
+          reservedUnits: Math.min(stock, holds.reserved + holds.pending),
+          pendingUnits: holds.pending,
+          withCustomerUnits: Math.min(stock, holds.withCustomer),
           maintenanceUnits: maintCount
         };
       });
@@ -444,7 +461,7 @@ async function getAdminCalendar(req, res, next) {
     if (units.length === 0) {
       const seedUnits = orderStore.buildDefaultSeedUnits();
       const liveOrders = orderStore.getOrders().filter(o =>
-        ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'].includes(o.status)
+        ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'OVERDUE'].includes(o.status)
       );
 
       units = seedUnits.map(u => {

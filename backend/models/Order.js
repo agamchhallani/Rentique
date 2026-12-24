@@ -39,6 +39,7 @@ const OrderSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: [
+      'PENDING_PAYMENT',
       'RESERVED',
       'PICKUP_SCHEDULED',
       'WITH_CUSTOMER',

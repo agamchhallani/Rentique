@@ -2,11 +2,67 @@ const fs = require('fs');
 const path = require('path');
 const { SEED_PRODUCTS } = require('../seed/seedData');
 
+const STATE_FILE = path.resolve(__dirname, '../data/runtime_state.json');
+const ACTIVE_HOLD_STATUSES = new Set(['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE']);
+const MAX_PERSISTED_ORDERS = 500;
+
 const liveOrders = [];
 const unitStatusOverrides = new Map();
 const unitMaintenanceOverrides = new Map();
 const customProducts = [];
 const productOverrides = new Map();
+
+function _loadState() {
+  try {
+    if (!fs.existsSync(STATE_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    if (Array.isArray(raw.liveOrders)) {
+      liveOrders.push(...raw.liveOrders.slice(0, MAX_PERSISTED_ORDERS));
+    }
+    if (raw.unitStatusOverrides && typeof raw.unitStatusOverrides === 'object') {
+      for (const [k, v] of Object.entries(raw.unitStatusOverrides)) {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') unitStatusOverrides.set(k, String(v));
+      }
+    }
+    if (raw.unitMaintenanceOverrides && typeof raw.unitMaintenanceOverrides === 'object') {
+      for (const [k, v] of Object.entries(raw.unitMaintenanceOverrides)) {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') unitMaintenanceOverrides.set(k, String(v));
+      }
+    }
+    if (Array.isArray(raw.customProducts)) {
+      customProducts.push(...raw.customProducts.slice(0, 200));
+    }
+    if (raw.productOverrides && typeof raw.productOverrides === 'object') {
+      for (const [k, v] of Object.entries(raw.productOverrides)) {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && v && typeof v === 'object') {
+          productOverrides.set(k, v);
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+function _persistState() {
+  try {
+    while (liveOrders.length > MAX_PERSISTED_ORDERS) {
+      const doneIdx = [...liveOrders].reverse().findIndex(o => o.status === 'CANCELLED' || o.status === 'RETURNED');
+      if (doneIdx >= 0) liveOrders.splice(liveOrders.length - 1 - doneIdx, 1);
+      else liveOrders.pop();
+    }
+    const payload = JSON.stringify({
+      liveOrders,
+      unitStatusOverrides: Object.fromEntries(unitStatusOverrides),
+      unitMaintenanceOverrides: Object.fromEntries(unitMaintenanceOverrides),
+      customProducts,
+      productOverrides: Object.fromEntries(productOverrides)
+    }, null, 2);
+    const tmpFile = `${STATE_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, payload, 'utf8');
+    fs.renameSync(tmpFile, STATE_FILE);
+  } catch (_) {}
+}
+
+_loadState();
 
 function loadMoreDataCatalog() {
   try {
@@ -91,6 +147,7 @@ function addCustomProduct(payload = {}) {
     createdAt: new Date().toISOString()
   };
   customProducts.unshift(prod);
+  _persistState();
   return prod;
 }
 
@@ -112,6 +169,7 @@ function updateCatalogProduct(id, updates = {}) {
   if (updates.description !== undefined) next.description = String(updates.description).trim();
   if (updates.isRentable !== undefined) next.isRentable = updates.isRentable !== false && updates.isRentable !== 'false';
   productOverrides.set(key, next);
+  _persistState();
   return getAllCatalogProducts().find(p => String(p.id) === key || String(p.sku) === key || String(p._id) === key) || { id: key, ...next };
 }
 
@@ -141,9 +199,165 @@ function buildDefaultSeedUnits() {
   return units;
 }
 
+function _safeIso(v, fallback) {
+  if (!v) return fallback;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? fallback : d.toISOString();
+}
+
+function _matchItemToProduct(item, prod) {
+  if (!item || !prod) return false;
+  const itemPid = String(item.productId || '').trim();
+  const itemName = String(item.productName || item.name || '').trim().toLowerCase();
+  const pId = String(prod.id || '').trim();
+  const pMongoId = String(prod._id || '').trim();
+  const pSku = String(prod.sku || '').trim().toUpperCase();
+  const pName = String(prod.name || '').trim().toLowerCase();
+  return (
+    (itemPid && (itemPid === pId || (pMongoId && itemPid === pMongoId) || (pSku && itemPid.toUpperCase() === pSku))) ||
+    (itemName && pName && itemName === pName)
+  );
+}
+
+function getActiveHoldCountsForProduct(prod) {
+  let pending = 0;
+  let reserved = 0;
+  let withCustomer = 0;
+  liveOrders.forEach((o) => {
+    const st = String(o.status || o.operationalStage || '').toUpperCase();
+    if (!ACTIVE_HOLD_STATUSES.has(st)) return;
+    (o.items || []).forEach((it) => {
+      if (!_matchItemToProduct(it, prod)) return;
+      const qty = Math.max(1, parseInt(it.quantity, 10) || 1);
+      if (st === 'PENDING_PAYMENT') pending += qty;
+      else if (st === 'WITH_CUSTOMER' || st === 'RETURN_DUE' || st === 'OVERDUE') withCustomer += qty;
+      else reserved += qty;
+    });
+  });
+  return { pending, reserved, withCustomer, totalHeld: pending + reserved + withCustomer };
+}
+
+function _findHoldByQuotationNumber(qNum) {
+  const key = String(qNum || '').trim().toUpperCase();
+  if (!key) return null;
+  return liveOrders.find((o) =>
+    String(o.quotationNumber || '').trim().toUpperCase() === key &&
+    (o.status === 'PENDING_PAYMENT' || o.status === 'RESERVED')
+  ) || null;
+}
+
+function recordPendingHold({
+  quotationNumber,
+  userId = null,
+  customerDetails = {},
+  items = [],
+  startDate,
+  endDate,
+  durationDays = 3,
+  pricing = {},
+  paymentOption = 'FULL_UPFRONT',
+  gatewayOrderId = null
+}) {
+  const qNum = String(quotationNumber || `HLD-${Date.now().toString(36).toUpperCase()}`).trim().toUpperCase();
+  const nowIso = new Date().toISOString();
+  const safeStart = _safeIso(startDate, nowIso);
+  const safeEnd = _safeIso(endDate, new Date(Date.now() + 3 * 86400000).toISOString());
+  const bufferEndDate = new Date(new Date(safeEnd).getTime() + 4 * 3600000).toISOString();
+  const normalizedItems = (Array.isArray(items) && items.length > 0 ? items : [{ productId: '1', productName: 'Rental Equipment', quantity: 1 }]).map((it) => ({
+    productId: String(it.productId || '1').slice(0, 64),
+    productName: String(it.productName || it.name || 'Equipment Asset').slice(0, 160),
+    unitId: String(it.unitId || `HOLD-${qNum.replace(/[^A-Z0-9]/g, '').slice(-6)}`).slice(0, 64),
+    serialNumber: String(it.serialNumber || 'PENDING-ASSIGN').slice(0, 64),
+    quantity: Math.min(50, Math.max(1, parseInt(it.quantity, 10) || 1))
+  }));
+  const primaryItem = normalizedItems[0];
+  const existing = _findHoldByQuotationNumber(qNum);
+  const custEmail = String(customerDetails.email || 'pending@rentique.in').trim().toLowerCase().slice(0, 120);
+  const custName = String(customerDetails.name || 'Prospective Buyer').trim().slice(0, 120);
+  const custPhone = String(customerDetails.phone || '').trim().slice(0, 30);
+  const totalAmount = Math.max(0, Number(pricing.totalAmount ?? pricing.totalPayable ?? 0) || 0);
+  const securityDeposit = Math.max(0, Number(pricing.securityDeposit ?? 0) || 0);
+  const subtotal = Math.max(0, Number(pricing.subtotal ?? 0) || 0);
+  const discounts = Math.max(0, Number(pricing.discounts ?? 0) || 0);
+
+  if (existing) {
+    if (existing.status === 'PENDING_PAYMENT') {
+      existing.customerDetails = { name: custName, email: custEmail, phone: custPhone };
+      existing.customerName = custName;
+      existing.customerEmail = custEmail;
+      if (userId) existing.userId = String(userId);
+      if (gatewayOrderId) existing.gatewayOrderId = gatewayOrderId;
+      existing.items = normalizedItems;
+      existing.productName = primaryItem.productName;
+      existing.quantity = normalizedItems.reduce((s, i) => s + i.quantity, 0);
+      existing.startDate = safeStart;
+      existing.endDate = safeEnd;
+      existing.bufferEndDate = bufferEndDate;
+      existing.durationDays = Math.max(1, parseInt(durationDays, 10) || existing.durationDays || 3);
+      existing.pricing = { ...existing.pricing, subtotal, discounts, securityDeposit, totalAmount, balanceDue: Math.max(0, totalAmount - Number(existing.amountPaid || 0)) };
+      existing.totalAmount = totalAmount;
+      existing.securityDeposit = securityDeposit;
+      existing.balancePending = existing.pricing.balanceDue;
+      existing.paymentOption = paymentOption || existing.paymentOption;
+      existing.updatedAt = nowIso;
+      _persistState();
+    }
+    return existing;
+  }
+
+  const holdId = `HLD-${qNum.replace(/^(QTE|QT|HLD)-?/i, '') || Date.now().toString(36).toUpperCase()}`;
+  const record = {
+    _id: holdId,
+    id: holdId,
+    orderNumber: holdId,
+    quotationNumber: qNum,
+    userId: userId ? String(userId) : null,
+    status: 'PENDING_PAYMENT',
+    operationalStage: 'PENDING_PAYMENT',
+    customerDetails: { name: custName, email: custEmail, phone: custPhone },
+    customerName: custName,
+    customerEmail: custEmail,
+    items: normalizedItems,
+    productName: primaryItem.productName,
+    quantity: normalizedItems.reduce((s, i) => s + i.quantity, 0),
+    startDate: safeStart,
+    endDate: safeEnd,
+    bufferEndDate,
+    durationDays: Math.max(1, parseInt(durationDays, 10) || 3),
+    pricing: {
+      subtotal,
+      discounts,
+      securityDeposit,
+      totalAmount,
+      amountPaid: 0,
+      balanceDue: totalAmount,
+      lateFeeAccrued: 0,
+      damageDeduction: 0,
+      depositRefunded: 0
+    },
+    totalAmount,
+    amountPaid: 0,
+    balancePending: totalAmount,
+    securityDeposit,
+    paymentOption: paymentOption || 'FULL_UPFRONT',
+    invoiceStatus: 'AWAITING_PAYMENT',
+    paymentGateway: 'YouPI-PG Direct UPI',
+    paymentReference: 'PENDING',
+    gatewayOrderId: gatewayOrderId || '',
+    pickupDocumentId: 'DOC-HLD-' + holdId.replace('HLD-', ''),
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+  liveOrders.unshift(record);
+  _persistState();
+  return record;
+}
+
 function recordConfirmedOrder({
   orderNumber,
   quotation,
+  quotationNumber,
+  userId = null,
   paymentOption,
   gatewayOrderId,
   gatewayPaymentId,
@@ -154,26 +368,85 @@ function recordConfirmedOrder({
 }) {
   const nowIso = new Date().toISOString();
   const primaryItem = (items && items[0]) || {};
-  const safeIso = (v, fallback) => {
-    if (!v) return fallback;
-    const d = new Date(v);
-    return Number.isNaN(d.getTime()) ? fallback : d.toISOString();
-  };
-  const startDate = safeIso(quotation?.startDate, nowIso);
+  const startDate = _safeIso(quotation?.startDate, nowIso);
   const endFallback = new Date(Date.now() + 3 * 86400000).toISOString();
-  const endDate = safeIso(quotation?.endDate, endFallback);
+  const endDate = _safeIso(quotation?.endDate, endFallback);
   const bufferEndDate = new Date(new Date(endDate).getTime() + 4 * 3600000).toISOString();
+  const qNum = String(quotationNumber || quotation?.quotationNumber || '').trim().toUpperCase();
 
   (items || []).forEach((it) => {
     if (it.unitId) {
-      unitStatusOverrides.set(String(it.unitId), 'RESERVED');
+      unitStatusOverrides.set(String(it.unitId).toUpperCase(), 'RESERVED');
     }
   });
+
+  const normalizedItems = (items || []).map((it) => ({
+    productId: String(it.productId || '1'),
+    productName: it.productName || primaryItem.productName || 'Equipment Asset',
+    unitId: it.unitId || 'UNIT-FX3-U1',
+    serialNumber: it.serialNumber || 'SN-FX3-101',
+    quantity: Math.min(50, Math.max(1, parseInt(it.quantity, 10) || 1))
+  }));
+
+  const existingHold = qNum ? _findHoldByQuotationNumber(qNum) : null;
+  if (existingHold && existingHold.status === 'PENDING_PAYMENT') {
+    Object.assign(existingHold, {
+      _id: orderNumber,
+      id: orderNumber,
+      orderNumber,
+      quotationNumber: qNum,
+      userId: userId ? String(userId) : existingHold.userId,
+      status: 'RESERVED',
+      operationalStage: 'RESERVED',
+      customerDetails: {
+        name: customerDetails?.name || existingHold.customerName || 'Renter',
+        email: (customerDetails?.email || existingHold.customerEmail || 'customer@rentflow.io').toLowerCase(),
+        phone: customerDetails?.phone || existingHold.customerDetails?.phone || ''
+      },
+      customerName: customerDetails?.name || existingHold.customerName || 'Renter',
+      customerEmail: (customerDetails?.email || existingHold.customerEmail || 'customer@rentflow.io').toLowerCase(),
+      items: normalizedItems,
+      productName: primaryItem.productName || existingHold.productName || 'Equipment Asset',
+      quantity: normalizedItems.reduce((s, i) => s + i.quantity, 0) || 1,
+      startDate,
+      endDate,
+      bufferEndDate,
+      durationDays: quotation?.durationDays || existingHold.durationDays || 3,
+      pricing: {
+        subtotal: Number(pricing?.subtotal || 0),
+        discounts: Number(pricing?.discounts || 0),
+        securityDeposit: Number(pricing?.securityDeposit || 0),
+        totalAmount: Number(pricing?.totalAmount || 0),
+        amountPaid: Number(pricing?.amountPaid || 0),
+        balanceDue: Number(pricing?.balanceDue || 0),
+        lateFeeAccrued: 0,
+        damageDeduction: 0,
+        depositRefunded: 0
+      },
+      totalAmount: Number(pricing?.totalAmount || 0),
+      amountPaid: Number(pricing?.amountPaid || 0),
+      balancePending: Number(pricing?.balanceDue || 0),
+      securityDeposit: Number(pricing?.securityDeposit || 0),
+      paymentOption: paymentOption || 'FULL_UPFRONT',
+      invoiceStatus: Number(pricing?.balanceDue || 0) > 0 ? 'PARTIAL_DEPOSIT' : 'PAID_FULL',
+      paymentGateway: 'YouPI-PG Direct UPI',
+      paymentReference: gatewayPaymentId,
+      gatewayOrderId,
+      pickupDocumentId: 'DOC-PK-' + orderNumber.replace('ORD-', ''),
+      contractSignatureDataUrl: contractSignatureDataUrl || '',
+      contractSignedAt: nowIso,
+      updatedAt: nowIso
+    });
+    _persistState();
+    return existingHold;
+  }
 
   const record = {
     _id: orderNumber,
     id: orderNumber,
     orderNumber,
+    quotationNumber: qNum || undefined,
+    userId: userId ? String(userId) : null,
     status: 'RESERVED',
     operationalStage: 'RESERVED',
     customerDetails: {
@@ -183,15 +456,9 @@ function recordConfirmedOrder({
     },
     customerName: customerDetails?.name || 'Renter',
     customerEmail: (customerDetails?.email || 'customer@rentflow.io').toLowerCase(),
-    items: (items || []).map((it) => ({
-      productId: String(it.productId || '1'),
-      productName: it.productName || primaryItem.productName || 'Equipment Asset',
-      unitId: it.unitId || 'UNIT-FX3-U1',
-      serialNumber: it.serialNumber || 'SN-FX3-101',
-      quantity: it.quantity || 1
-    })),
+    items: normalizedItems,
     productName: primaryItem.productName || 'Equipment Asset',
-    quantity: (items || []).reduce((s, i) => s + (i.quantity || 1), 0) || 1,
+    quantity: normalizedItems.reduce((s, i) => s + i.quantity, 0) || 1,
     startDate,
     endDate,
     bufferEndDate,
@@ -223,6 +490,7 @@ function recordConfirmedOrder({
   };
 
   liveOrders.unshift(record);
+  _persistState();
   return record;
 }
 
@@ -240,6 +508,21 @@ function updateOrderStage(id, updates = {}) {
   if (!ord) return null;
   Object.assign(ord, updates);
   if (updates.status) ord.operationalStage = updates.status;
+  ord.updatedAt = new Date().toISOString();
+  _persistState();
+  return ord;
+}
+
+function releaseHold(id) {
+  const ord = findOrderByIdOrNumber(id);
+  if (!ord) return null;
+  ord.status = 'CANCELLED';
+  ord.operationalStage = 'CANCELLED';
+  ord.updatedAt = new Date().toISOString();
+  (ord.items || []).forEach((it) => {
+    if (it.unitId) unitStatusOverrides.set(String(it.unitId).toUpperCase(), 'AVAILABLE');
+  });
+  _persistState();
   return ord;
 }
 
@@ -248,6 +531,7 @@ function setUnitStatus(unitId, status, maintenanceStatus) {
   const upperId = String(unitId).toUpperCase();
   if (status) unitStatusOverrides.set(upperId, status);
   if (maintenanceStatus) unitMaintenanceOverrides.set(upperId, maintenanceStatus);
+  _persistState();
   return {
     unitId,
     status: unitStatusOverrides.get(upperId) || status || 'AVAILABLE',
@@ -256,7 +540,10 @@ function setUnitStatus(unitId, status, maintenanceStatus) {
 }
 
 module.exports = {
+  recordPendingHold,
   recordConfirmedOrder,
+  releaseHold,
+  getActiveHoldCountsForProduct,
   getOrders,
   findOrderByIdOrNumber,
   updateOrderStage,

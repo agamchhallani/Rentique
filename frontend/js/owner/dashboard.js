@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const totalVal = orders.reduce((s, o) => s + Number(o.pricing?.totalAmount ?? o.totalAmount ?? 0), 0);
             const escrowVal = orders.reduce((s, o) => s + Number(o.pricing?.securityDeposit ?? o.securityDeposit ?? 0), 0);
             const activeCount = orders.filter(o =>
-                ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'].includes(o.status || o.operationalStage)
+                ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'].includes(o.status || o.operationalStage)
             ).length;
 
             if (valEl) valEl.innerText = `₹${totalVal.toLocaleString()}`;

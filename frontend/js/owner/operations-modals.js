@@ -178,6 +178,43 @@ async function handleQuickDispatch(e) {
     }
 }
 
+async function confirmPendingDeal(id) {
+    try {
+        const res = await fetch(`/api/admin/operations/confirm/${encodeURIComponent(id)}`, {
+            method: 'POST',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+            alert(data.message || 'Deal confirmed and stock reserved.');
+            await fetchOperationsData();
+        } else {
+            alert(`Error: ${data.error || data.message || 'Could not confirm deal.'}`);
+        }
+    } catch (_) {
+        alert('Network error confirming deal.');
+    }
+}
+
+async function releasePendingHold(id) {
+    if (!confirm(`Release hold ${id} and return stock back to available inventory?`)) return;
+    try {
+        const res = await fetch(`/api/admin/operations/cancel/${encodeURIComponent(id)}`, {
+            method: 'POST',
+            headers: window.RentiqueAuthHeaders ? window.RentiqueAuthHeaders() : {}
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+            alert(data.message || 'Hold released; stock restored.');
+            await fetchOperationsData();
+        } else {
+            alert(`Error: ${data.error || data.message || 'Could not release hold.'}`);
+        }
+    } catch (_) {
+        alert('Network error releasing hold.');
+    }
+}
+
 function openModal(id) {
     const m = document.getElementById(id);
     if (m) m.classList.add('active');

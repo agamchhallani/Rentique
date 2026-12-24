@@ -41,7 +41,7 @@ async function getReports(req, res, next) {
   try {
     const { orders, products, totalUnits, unitsWithCustomer } = await getMergedOrdersAndCatalog();
 
-    const activeStatuses = ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'];
+    const activeStatuses = ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'];
     const totalRevenue = orders
       .filter(o => o.status !== 'CANCELLED')
       .reduce((sum, o) => sum + (o.pricing?.totalAmount || o.totalAmount || 0), 0);
@@ -51,7 +51,7 @@ async function getReports(req, res, next) {
     const overdueCount = orders.filter(o => o.status === 'OVERDUE').length;
     const avgRentalValue = totalBookings > 0 ? Math.round(totalRevenue / totalBookings) : 0;
 
-    const deployedOrReserved = unitsWithCustomer + orders.filter(o => o.status === 'RESERVED').length;
+    const deployedOrReserved = unitsWithCustomer + orders.filter(o => o.status === 'RESERVED' || o.status === 'PENDING_PAYMENT').length;
     const utilizationRate = totalUnits > 0
       ? Math.min(100, Math.round((deployedOrReserved / totalUnits) * 100))
       : 0;
@@ -114,7 +114,7 @@ async function getAdminStats(req, res, next) {
       .filter(o => o.status !== 'CANCELLED')
       .reduce((sum, o) => sum + (o.pricing?.totalAmount || o.totalAmount || 0), 0);
     const activeRentals = orders.filter(o =>
-      ['RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'].includes(o.status)
+      ['PENDING_PAYMENT', 'RESERVED', 'PICKUP_SCHEDULED', 'WITH_CUSTOMER', 'RETURN_DUE', 'OVERDUE'].includes(o.status)
     ).length;
 
     res.json({

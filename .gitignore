@@ -67,3 +67,7 @@ frontend/rentique_ai/data/
 frontend/rentique_ai/reports/*.png
 frontend/rentique_ai/**/*.csv
 !frontend/rentique_ai/config/*.csv
+
+# 9. Runtime Store Persistence (holds & local orders)
+backend/data/runtime_state.json
+backend/data/*.tmp

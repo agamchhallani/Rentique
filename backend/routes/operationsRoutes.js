@@ -7,6 +7,8 @@ const { requireStaffOrAdmin } = require('../middleware/rbac');
 router.use(auth, requireStaffOrAdmin);
 
 router.get('/', operationsController.getOperationsHub);
+router.post('/confirm/:id', operationsController.confirmPendingHold);
+router.post('/cancel/:id', operationsController.cancelOrderHold);
 router.post('/pickup/:id', operationsController.confirmPickup);
 router.post('/return/:id', operationsController.processReturn);
 router.post('/complete-turnaround/:unitId', operationsController.completeTurnaround);

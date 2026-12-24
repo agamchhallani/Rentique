@@ -79,40 +79,59 @@ let operationsState = {
         }
 
         function createOperationCardHtml(o) {
-            const statusBadgeClass = o.operationalStage === 'RESERVED' ? 'badge-reserved' :
+            const esc = window.RentiqueEscapeHtml || (v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'));
+            const safeUrl = (u) => esc(window.RentiqueSafeUrl ? window.RentiqueSafeUrl(u, 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80') : (u || 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80'));
+            const statusBadgeClass = o.operationalStage === 'PENDING_PAYMENT' ? 'badge-due' :
+                o.operationalStage === 'RESERVED' ? 'badge-reserved' :
                 o.operationalStage === 'PICKUP_SCHEDULED' ? 'badge-scheduled' :
                 o.operationalStage === 'WITH_CUSTOMER' ? 'badge-customer' :
                 o.operationalStage === 'RETURN_DUE' ? 'badge-due' :
                 o.operationalStage === 'RETURNED' ? 'badge-returned' : 'badge-overdue';
+            const stageLabel = o.operationalStage === 'PENDING_PAYMENT'
+                ? 'PENDING DEMAND'
+                : String(o.operationalStage || '').replace(/_/g, ' ');
 
-            const invoiceBadge = o.invoiceStatus === 'PAID_FULL'
+            const invoiceBadge = o.invoiceStatus === 'AWAITING_PAYMENT' || o.operationalStage === 'PENDING_PAYMENT'
+                ? '<span style="color: #d97706; font-weight: 700; font-size: 0.72rem;">⏳ Unconfirmed / Pending</span>'
+                : o.invoiceStatus === 'PAID_FULL'
                 ? '<span style="color: #10b981; font-weight: 700; font-size: 0.72rem;">● Paid Full</span>'
                 : o.invoiceStatus === 'LATE_FEE_ACCRUING'
                 ? '<span style="color: #ef4444; font-weight: 700; font-size: 0.72rem;">⚠️ Late Fee Due</span>'
                 : '<span style="color: var(--gold-700); font-weight: 700; font-size: 0.72rem;">● Partial Deposit</span>';
 
             let actionButtons = '';
-            if (o.operationalStage === 'RESERVED' || o.operationalStage === 'PICKUP_SCHEDULED') {
+            if (o.operationalStage === 'PENDING_PAYMENT') {
                 actionButtons = `
-                    <button class="btn btn-primary" onclick="openPickupModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                    <div style="display: flex; gap: 6px; width: 100%;">
+                        <button class="btn btn-primary" onclick="confirmPendingDeal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.74rem; flex: 1;">
+                            Confirm Deal ✓
+                        </button>
+                        <button class="btn btn-secondary" onclick="releasePendingHold('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.74rem;">
+                            Release
+                        </button>
+                    </div>
+                `;
+            } else if (o.operationalStage === 'RESERVED' || o.operationalStage === 'PICKUP_SCHEDULED') {
+                actionButtons = `
+                    <button class="btn btn-primary" onclick="openPickupModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                         Confirm Handover ➔
                     </button>
                 `;
             } else if (o.operationalStage === 'WITH_CUSTOMER' || o.operationalStage === 'RETURN_DUE') {
                 actionButtons = `
-                    <button class="btn btn-primary" onclick="openReturnModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                    <button class="btn btn-primary" onclick="openReturnModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                         Process Return ➔
                     </button>
                 `;
             } else if (o.operationalStage === 'OVERDUE') {
                 actionButtons = `
-                    <button class="btn btn-primary" onclick="openReturnModal('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; background: #dc2626;">
+                    <button class="btn btn-primary" onclick="openReturnModal('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; background: #dc2626;">
                         Overdue Check-in ➔
                     </button>
                 `;
             } else if (o.operationalStage === 'RETURNED') {
                 actionButtons = `
-                    <button class="btn btn-secondary" onclick="previewStudioPhoto('${o.id}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
+                    <button class="btn btn-secondary" onclick="previewStudioPhoto('${esc(o.id)}')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">
                         📸 Photo Compare
                     </button>
                 `;
@@ -121,22 +140,22 @@ let operationsState = {
             return `
                 <div class="operation-card">
                     <div class="op-card-top">
-                        <span class="op-order-pill">${o.id}</span>
-                        <span class="badge-pill ${statusBadgeClass}">${o.operationalStage.replace('_', ' ')}</span>
+                        <span class="op-order-pill">${esc(o.id)}</span>
+                        <span class="badge-pill ${statusBadgeClass}">${esc(stageLabel)}</span>
                     </div>
 
                     <div class="op-item-row">
-                        <img src="${o.productImage}" alt="${o.productName}" class="op-thumb" onerror="this.src='https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80'">
+                        <img src="${safeUrl(o.productImage)}" alt="${esc(o.productName)}" class="op-thumb" onerror="this.src='https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=800&q=80'">
                         <div class="op-item-info">
-                            <h4>${o.productName}</h4>
-                            <div style="font-size: 0.74rem; color: var(--text-dim); font-family: monospace;">Tag: ${o.unitId}</div>
+                            <h4>${esc(o.productName)}</h4>
+                            <div style="font-size: 0.74rem; color: var(--text-dim); font-family: monospace;">Tag: ${esc(o.unitId)} • Qty: ${Number(o.quantity || 1)}</div>
                         </div>
                     </div>
 
                     <div class="op-dates-box">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
                             <span style="color: var(--text-muted);">Customer:</span>
-                            <strong>${o.customerName}</strong>
+                            <strong>${esc(o.customerName)}</strong>
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
                             <span style="color: var(--text-muted);">Pickup:</span>

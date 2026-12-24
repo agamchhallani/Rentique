@@ -501,6 +501,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             activeYoupiSession = sessData.session;
+            try {
+                localStorage.setItem('rentique_owner_sync', String(Date.now()));
+                if (typeof BroadcastChannel !== 'undefined') {
+                    new BroadcastChannel('rentique_orders').postMessage({ type: 'HOLD_CREATED', quotationId: quotation.quotationId });
+                }
+            } catch (_) {}
             document.getElementById('youpi-amount-display').innerText = `₹${Number(activeYoupiSession.amount).toLocaleString()}`;
             document.getElementById('youpi-vpa-display').innerText = activeYoupiSession.vpa;
             document.getElementById('youpi-ref-display').innerText = activeYoupiSession.transactionRef;

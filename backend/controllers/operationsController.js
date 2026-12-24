@@ -32,7 +32,9 @@ function normalizeOperationOrder(rawOrder, now) {
   const amountPaid = Number(o.pricing?.amountPaid ?? o.amountPaid ?? 0);
   const balancePending = Number(o.pricing?.balanceDue ?? o.balancePending ?? 0);
   const invoiceStatus = o.invoiceStatus || (
-    (o.pricing?.lateFeeAccrued || 0) > 0 ? 'LATE_FEE_ACCRUING' : (balancePending > 0 ? 'PARTIAL_DEPOSIT' : 'PAID_FULL')
+    o.operationalStage === 'PENDING_PAYMENT'
+      ? 'AWAITING_PAYMENT'
+      : ((o.pricing?.lateFeeAccrued || 0) > 0 ? 'LATE_FEE_ACCRUING' : (balancePending > 0 ? 'PARTIAL_DEPOSIT' : 'PAID_FULL'))
   );
 
   return {
@@ -83,7 +85,7 @@ async function getOperationsHub(req, res, next) {
     };
 
     orders.forEach(order => {
-      if (order.operationalStage === 'RESERVED') kanban.reserved.push(order);
+      if (order.operationalStage === 'PENDING_PAYMENT' || order.operationalStage === 'RESERVED') kanban.reserved.push(order);
       else if (order.operationalStage === 'PICKUP_SCHEDULED') kanban.pickupScheduled.push(order);
       else if (order.operationalStage === 'WITH_CUSTOMER') kanban.withCustomer.push(order);
       else if (order.operationalStage === 'RETURN_DUE') kanban.returnDue.push(order);
@@ -92,12 +94,14 @@ async function getOperationsHub(req, res, next) {
     });
 
     const maintenanceUnits = orderStore.buildDefaultSeedUnits().filter(u => u.status === 'MAINTENANCE');
+    const pendingConfirmation = orders.filter(o => o.operationalStage === 'PENDING_PAYMENT').length;
 
     res.json({
       success: true,
       orders,
       summary: {
         pickupsToday: kanban.reserved.length + kanban.pickupScheduled.length,
+        pendingConfirmation,
         returnsToday: kanban.returnDue.length,
         withCustomer: kanban.withCustomer.length,
         overdueRentals: kanban.overdue.length,
@@ -373,9 +377,64 @@ async function quickDispatch(req, res, next) {
   }
 }
 
+async function confirmPendingHold(req, res, next) {
+  try {
+    const { id } = req.params;
+    const updated = orderStore.updateOrderStage(id, {
+      status: 'RESERVED',
+      operationalStage: 'RESERVED'
+    });
+    if (updated) {
+      return res.json({ success: true, message: `Deal ${updated.orderNumber} confirmed and reserved.`, order: updated });
+    }
+    if (isDbReady(Order)) {
+      const order = isValidObjectId(id)
+        ? await safeFindById(Order, id)
+        : await Order.findOne({ orderNumber: String(id).trim().toUpperCase() });
+      if (order) {
+        order.status = 'RESERVED';
+        await order.save();
+        return res.json({ success: true, message: `Deal ${order.orderNumber} confirmed and reserved.`, order });
+      }
+    }
+    return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function cancelOrderHold(req, res, next) {
+  try {
+    const { id } = req.params;
+    const released = orderStore.releaseHold(id);
+    if (released) {
+      return res.json({ success: true, message: `Hold ${released.orderNumber} released; stock restored.`, order: released });
+    }
+    if (isDbReady(Order)) {
+      const order = isValidObjectId(id)
+        ? await safeFindById(Order, id)
+        : await Order.findOne({ orderNumber: String(id).trim().toUpperCase() });
+      if (order) {
+        order.status = 'CANCELLED';
+        await order.save();
+        const unitIds = (order.items || []).map(i => i.unitId).filter(Boolean);
+        if (unitIds.length > 0) {
+          await InventoryUnit.updateMany({ unitId: { $in: unitIds } }, { $set: { status: 'AVAILABLE' } });
+        }
+        return res.json({ success: true, message: `Hold ${order.orderNumber} released; stock restored.`, order });
+      }
+    }
+    return res.status(404).json({ success: false, error: 'ORDER_NOT_FOUND' });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getOperationsHub,
   confirmPickup,
+  confirmPendingHold,
+  cancelOrderHold,
   processReturn,
   completeTurnaround,
   quickDispatch

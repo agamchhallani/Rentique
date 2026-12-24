@@ -16,7 +16,7 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const { reserveUnitsWithConcurrency } = require('../services/availabilityService');
 const { sendOrderConfirmation } = require('../services/notificationService');
-const { recordConfirmedOrder } = require('../services/orderStore');
+const { recordConfirmedOrder, recordPendingHold } = require('../services/orderStore');
 const { addHours } = require('../utils/dateUtils');
 const logger = require('../utils/logger');
 
@@ -250,6 +250,8 @@ async function finalizeConfirmedOrder({
   recordConfirmedOrder({
     orderNumber,
     quotation,
+    quotationNumber: quotation?.quotationNumber || '',
+    userId: userId ? String(userId) : null,
     paymentOption,
     gatewayOrderId,
     gatewayPaymentId,
@@ -324,6 +326,36 @@ async function createYoupiPaymentSession(req, res, next) {
       userId: req.user?._id || req.user?.userId || null,
       paymentOption: normalizedOption,
       isDemo: isDemoPayment
+    });
+
+    const holdItems = (Array.isArray(quotation.items) && quotation.items.length > 0
+      ? quotation.items
+      : [{ productId: req.body.quotation?.productId || '1', productName: 'Pro Cinema Camera Rig (Sony FX3)', quantity: 1 }]
+    ).map((it) => ({
+      productId: String(it.productId?._id || it.productId || '1'),
+      productName: it.productName || it.name || 'Equipment Asset',
+      quantity: Math.min(50, Math.max(1, parseInt(it.quantity, 10) || 1))
+    }));
+    recordPendingHold({
+      quotationNumber: quotation.quotationNumber || effectiveQuoteId,
+      userId: req.user?._id || req.user?.userId || null,
+      customerDetails: {
+        name: customerDetails.name || req.body.customerName || req.user?.name || 'Renter',
+        email: req.user?.email || customerDetails.email || req.body.customerEmail || '',
+        phone: customerDetails.phone || req.body.customerPhone || req.user?.phone || ''
+      },
+      items: holdItems,
+      startDate: quotation.startDate || req.body.quotation?.startDate,
+      endDate: quotation.endDate || req.body.quotation?.endDate,
+      durationDays: quotation.durationDays || req.body.quotation?.durationDays || 3,
+      pricing: {
+        subtotal: quotation.subtotal || 0,
+        discounts: (quotation.durationDiscount || 0) + (quotation.segmentDiscount || 0) + (quotation.ruleDiscount || 0),
+        securityDeposit: quotation.securityDeposit || 0,
+        totalAmount: isDemoPayment ? 0 : (quotation.totalPayable ?? chargeAmount)
+      },
+      paymentOption: normalizedOption,
+      gatewayOrderId: session.sessionId
     });
 
     res.json({

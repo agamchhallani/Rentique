@@ -180,6 +180,22 @@ async function createQuotation(req, res, next) {
       fallbackQuotations.set(String(quotation._id).toUpperCase(), fallbackRecord);
     }
 
+    orderStore.recordPendingHold({
+      quotationNumber,
+      userId: validUserId || req.user?._id || req.user?.userId || null,
+      customerDetails: fallbackRecord.customerDetails,
+      items: fallbackRecord.items,
+      startDate,
+      endDate,
+      durationDays: pricing.durationDays,
+      pricing: {
+        subtotal: pricing.subtotal,
+        discounts: (pricing.durationTier?.discount || 0) + (pricing.segment?.discount || 0) + (pricing.promotionalRule?.discount || 0),
+        securityDeposit: pricing.securityDeposit,
+        totalAmount: pricing.totalPayable
+      }
+    });
+
     res.json({
       success: true,
       quotationId: quotation?._id || quotationNumber,
